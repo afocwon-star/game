@@ -1,0 +1,20 @@
+{
+  "name": "NEVERENDING QROOM : ASCENSION",
+  "short_name": "QROOM",
+  "description": "Ten rooms. Infinite ways. The exit always exists. — 인과관계·타임슬립·공간 워프 방탈출 퍼즐",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090E1B",
+  "theme_color": "#090E1B",
+  "lang": "ko",
+  "categories": ["games", "puzzle", "education"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

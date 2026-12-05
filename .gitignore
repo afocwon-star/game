@@ -1,0 +1,16 @@
+# build output (regenerate with: python3 tools/build.py)
+dist/
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+# local Claude settings (personal)
+.claude/settings.local.json
+# secrets — never commit
+.env
+.env.*
+*.pem
+*.p12
+*.keystore
+*.jks

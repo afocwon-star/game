@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>NEVERENDING QROOM — Ascension</title>
+  <meta name="description" content="10개의 방. 끝없는 가능성. 출구는 언제나 존재한다. — 인과관계·타임슬립·공간 워프 방탈출 퍼즐. Ten rooms. Infinite ways. The exit always exists.">
+  <meta name="theme-color" content="#090E1B">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QROOM">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NEVERENDING QROOM : ASCENSION">
+  <meta property="og:description" content="Ten rooms. Infinite ways. The exit always exists.">
+  <meta property="og:image" content="assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg viewBox="0 0 120 100"><defs><linearGradient id="sg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8AF4D9"/><stop offset="1" stop-color="#BCA7FF"/></linearGradient></defs>
+        <path class="mark-loop" d="M60 50C41 12 8 17 8 50S41 88 60 50S112 12 112 50S79 88 60 50" fill="none" stroke="url(#sg)" stroke-width="7" stroke-linecap="round"/>
+        <g class="mark-door"><rect x="49" y="25" width="23" height="49" rx="3" fill="#111827" stroke="#FFD18E" stroke-width="2.5"/><path d="M60 31L69 29V70L60 67Z" fill="#BCA7FF" opacity=".6"/><circle cx="64" cy="51" r="2.4" fill="#FFD18E"/><path d="M91 68L105 83" stroke="#8AF4D9" stroke-width="6" stroke-linecap="round"/></g>
+      </svg>
+      <div class="splash-title">NEVERENDING QROOM</div>
+      <div class="splash-sub">ASCENSION</div>
+    </div>
+  </div>
+  <div id="app"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+  <noscript><p style="padding:24px;color:#fff">NEVERENDING QROOM needs JavaScript. / 이 게임은 JavaScript가 필요합니다.</p></noscript>
+  <script src="src/core/engine.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/store.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/scenes.js"></script>
+  <script src="src/card.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
