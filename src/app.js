@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var E = window.QRoomEngine, I = window.QI18N, A = window.QAudio, St = window.QStore, Sc = window.QScenes, Card = window.QCard;
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   var t = I.t;
   var $app = document.getElementById('app');
   var $live = document.getElementById('live');
@@ -152,8 +152,8 @@
       else if (st === '2') { text = t('ev_measureA', { v: n.s.a }) + ' (' + v + ')'; kind = 'measure'; }
       else if (st === '8') { text = t('ev_measureB', { v: n.s.b }) + ' (' + v + ')'; kind = 'measure'; }
       else if (st === '6t' && v !== 'stay') { text = t('ev_slip', { room: v === 'past3' ? 3 : 4 }); kind = 'time'; }
-      else if (st === '6t' || st === '7w') text = I.room(st, 't', run.ctx.lab) + ' · ' + I.opt(st, v);
       else if (st === '7w' && v === 'jump') { text = n.error ? t('ev_warp_fail') : t('ev_warp', { v: n.s.b }); kind = 'warp'; }
+      else if (st === '6t' || st === '7w') text = I.room(st, 't', run.ctx.lab) + ' · ' + I.opt(st, v);
       else text = t('ev_set', { room: room, v: I.opt(st, v) });
       out.push({ room: room, no: no, text: text, kind: kind });
       p = n;
@@ -222,7 +222,13 @@
     if (run.hintsUsed >= hintLimit()) { toast(t(hintLimit() ? 'hint_used_up' : 'hint_none')); A.play('error'); return; }
     run.hintsUsed++; run.hintSteps.push(st); saveRun();
     A.play('tap'); render(false);
-    var el = document.getElementById('hinttext'); if (el) { el.focus({ preventScroll: true }); announce(el.textContent); }
+    var el = document.getElementById('hinttext'); if (el) { el.focus({ preventScroll: true }); revealAboveDock(el); announce(el.textContent); }
+  }
+  // Scroll an element into view so the pinned bottom dock (mobile / short screens) does not cover it.
+  function revealAboveDock(el) {
+    var dock = document.getElementById('dock'), r = el.getBoundingClientRect(), limit = innerHeight;
+    if (dock && getComputedStyle(dock).position === 'sticky' && !dock.closest('.side')) limit = Math.min(limit, dock.getBoundingClientRect().top);
+    if (r.bottom > limit - 8) scrollBy(0, Math.min(r.bottom - limit + 16, r.top - 72));
   }
   function predict(choice) {
     var p = prog();
@@ -422,11 +428,13 @@
     var out = '<div class="choices" role="group" aria-label="' + h(I.room(st, 't', run.ctx.lab)) + '">' + opts.map(function (v, i) {
       return '<button class="choice" data-act="pick" data-v="' + h(v) + '" aria-pressed="' + (sel === v) + '"><span>' + h(I.opt(st, v)) + '</span><span class="k">' + (i + 1) + '</span></button>';
     }).join('') + '</div>';
+    if (p.past && st === '3' && sel && run.ctx.tier <= 1 && E.LABS[run.ctx.lab || 'origin'].portFor(sel) !== p.s.port) out += '<p class="dock-warn" role="status">⚠ ' + h(t('past3_mismatch', { door: I.opt('5', p.s.port) })) + '</p>';
     out += '<div class="preview-line"><span>' + (sel ? h(t('preview')) + ' · <b>' + h(I.opt(st, sel)) + '</b>' : h(t('pick_prompt'))) + '</span><span class="fine">' + h(t('not_counted')) + '</span></div>';
     out += '<button class="btn primary wide xl" data-act="confirm"' + (sel ? '' : ' disabled') + '>' + icon('check') + h(st === '10' ? I.opt('10', 'exit') : t('confirm')) + ' <span class="k">Enter</span></button>';
     return out;
   }
 
+  function isWide() { return !!(window.matchMedia && matchMedia('(min-width: 980px)').matches); }
   function renderPlay() {
     var p = prog(), st = p.step, room = parseInt(st, 10), ctx = run.ctx, L = LI(), c = CHARS[S.profile.character] || CHARS[0];
     var tr = trail(), visited = tr.visited, logs = buildLog();
@@ -450,6 +458,7 @@
     var clue = assist ? '<p class="clue">' + h(I.room(st, 'c', ctx.lab)) + '</p>' : '<p class="clue terse" aria-label="' + h(I.room(st, 'c', ctx.lab)) + '">' + h(I.terse(st, ctx.lab)) + '</p>';
     var callouts = '';
     if (p.past) callouts += '<div class="callout t">' + h(t('past_banner', { room: room })) + '</div>';
+    if (p.past && st === '3' && assist) callouts += '<div class="callout">' + h(t('past3_door', { door: I.opt('5', p.s.port) })) + '</div>';
     if (st === '3' && !p.past && E.phaseRequired(ctx)) callouts += '<div class="callout">' + h(t('need_phase', { v: phaseText(E.requiredPhase(ctx)) })) + '</div>';
     if (st === '7w' && ctx.tier === 3) callouts += '<div class="callout">' + h(t('need_route', { v: t(E.mustWarp(ctx) ? 'route_jump' : 'route_walk') })) + '</div>';
     if (st === '9' && assist) callouts += '<div class="callout q">' + h(t('vault_note', { a: p.s.a, b: p.s.b })) + '</div>';
@@ -458,12 +467,13 @@
     if (st === '1' && run.attempt > 1 && S.progress.lastCause && result === null) callouts += '<div class="callout" style="border-left-color:var(--e)">' + h(ctx.tier <= 2 ? t('last_cause', { room: S.progress.lastCause }) : t('fail_category') + ' · ' + t('cat_' + E.causeCategory(S.progress.lastCause))) + '</div>';
 
     var compText = comp ? t('comp')[comp] : (S.profile.style ? t('style_lines')[S.profile.style] : c.line[L]);
+    var dockSec = '<section class="panel dock" id="dock">' + dockHtml() + '</section>', wide = isWide();
     var stage = '<div class="stage"><div class="scene' + (p.past ? ' past' : '') + '" id="scene" data-scene>' + sceneSvg() + '</div>' +
       '<section class="panel room-card"><div class="room-head">' + chips + '</div>' +
       '<h1 class="room-title" id="roomtitle" tabindex="-1">' + h(I.room(st, 't', ctx.lab)) + '</h1>' + clue + callouts +
       '<div class="companion"><img src="' + charImg(S.profile.character) + '" alt="" width="40" height="40"><p><b style="color:var(--q)">' + h(c.name[L]) + '</b> · ' + h(compText) + '</p></div></section>' +
-      '<section class="panel dock" id="dock">' + dockHtml() + '</section></div>';
-    var side = '<aside class="side"><section class="panel side-card"><p class="label">' + h(t('map_title')) + '</p>' + mapSvg() + '<p class="fine" style="margin:8px 0 0">' + h(t('map_legend')) + '</p></section>' +
+      (wide ? '' : dockSec) + '</div>';
+    var side = '<aside class="side">' + (wide ? dockSec : '') + '<section class="panel side-card"><p class="label">' + h(t('map_title')) + '</p>' + mapSvg() + '<p class="fine" style="margin:8px 0 0">' + h(t('map_legend')) + '</p></section>' +
       '<section class="panel side-card"><p class="label">' + h(t('log_title')) + '</p>' + logHtml(logs) + '</section></aside>';
     return '<main class="play">' + hud + rail + stage + side + '</main>';
   }
@@ -648,7 +658,7 @@
   }
   function howtoBody() {
     return '<ol class="howto" style="margin:0;padding:0">' + t('howto_steps').map(function (x) { return '<li><div><b>' + h(x[0]) + '</b><span>' + h(x[1]) + '</span></div></li>'; }).join('') + '</ol>' +
-      '<div class="callout q">' + h(t('no_time')) + '</div>' + (window.QROOM_SINGLE ? '' : '<a class="btn" href="guide.html" target="_blank" rel="noopener">' + h(t('full_guide')) + '</a>') + '<p class="fine" style="margin:0">' + h(t('keys_help')) + '<br>' + h(t('note_science')) + '</p>';
+      '<div class="callout q">' + h(t('no_time')) + '</div><p class="fine" style="margin:0">' + h(t('steps_note')) + '</p>' + (window.QROOM_SINGLE ? '' : '<a class="btn" href="guide.html" target="_blank" rel="noopener">' + h(t('full_guide')) + '</a>') + '<p class="fine" style="margin:0">' + h(t('keys_help')) + '<br>' + h(t('note_science')) + '</p>';
   }
   function aboutBody() {
     return '<div style="display:flex;gap:14px;align-items:center"><div style="width:72px">' + MARK + '</div><div><b>NEVERENDING QROOM : ASCENSION</b><br><span class="fine">' + h(t('version', { v: VERSION, r: E.RULES_VERSION })) + '</span></div></div>' +
@@ -872,6 +882,7 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) A.suspend(); else A.resume(); });
   if (window.matchMedia) { try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { applySettings(); }); } catch (e) { } }
+  if (window.matchMedia) { try { matchMedia('(min-width: 980px)').addEventListener('change', function () { if (view === 'play' && run) render(false); }); } catch (e) { } }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; if (view === 'home' && !sheetEl) render(); });
 
   /* ---------- boot ---------- */
@@ -891,6 +902,12 @@
     var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     if ('serviceWorker' in navigator && !window.QROOM_SINGLE) {
       if (location.protocol === 'https:' && !local || local && /[?&]sw=1/.test(location.search)) {
+        var hadCtrl = !!navigator.serviceWorker.controller, swapped = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadCtrl || swapped) return; swapped = true;
+          if (view === 'play' && run && run.actions.length) { saveRun(); toast(h(t('update_ready')), '', 4000); }
+          else location.reload();
+        });
         navigator.serviceWorker.register('sw.js').catch(function () { });
       } else if (local) {
         navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () { });

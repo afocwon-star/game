@@ -200,6 +200,7 @@ img { max-width: 100%; display: block; }
 .companion img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex: none; border: 1px solid var(--line-2); }
 .companion p { margin: 0; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: var(--panel-3); font-size: .9em; color: var(--text-2); }
 .dock { padding: 12px; display: grid; gap: 10px; }
+.dock-warn { margin: 0; padding: 8px 12px; border-radius: 12px; border-left: 3px solid var(--e); background: rgba(255, 179, 186, .1); color: #FFD4D8; font-size: .9em; line-height: 1.45; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 8px; }
 .choice {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; min-height: var(--tap); padding: .55em .9em;
@@ -348,8 +349,10 @@ input[type=range] { accent-color: var(--q); width: min(220px, 50vw); }
   .home .quick, .home .foot { grid-column: 1 / -1; }
   .play { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
   .play .hud, .play .rail { grid-column: 1 / -1; }
-  .dock { position: sticky; bottom: 12px; z-index: 5; background: linear-gradient(180deg, rgba(23, 35, 56, .97), rgba(13, 20, 38, .99)); backdrop-filter: blur(10px); box-shadow: 0 -14px 40px -14px rgba(0, 0, 0, .75), var(--shadow); }
-  .scene { width: min(100%, max(380px, calc((100dvh - 440px) * 1.6))); justify-self: center; }
+  /* the dock lives at the top of the side column, pinned while the room card scrolls, so it never covers the card */
+  .side .dock { position: sticky; top: 12px; z-index: 5; background: linear-gradient(180deg, rgba(23, 35, 56, .97), rgba(13, 20, 38, .99)); box-shadow: 0 0 0 1px rgba(255, 209, 142, .18), var(--shadow); }
+  .play .side { align-self: stretch; }
+  .scene { width: min(100%, max(380px, calc((100dvh - 400px) * 1.6))); justify-self: center; }
 }
 @media (max-width: 979px) {
   .play .side { display: none; }

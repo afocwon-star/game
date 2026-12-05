@@ -65,6 +65,7 @@ section{padding:28px 0}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--mute)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .legend .lt::before{background:var(--t)} .legend .lw::before{background:var(--q)} .legend .ld::before{background:var(--d)} .legend .le::before{background:var(--e)}
+.steps-note{margin:0 0 14px;border-left:3px solid #BCA7FF;border-radius:10px;padding:10px 14px;background:rgba(188,167,255,.09);color:#E4DBFF;font-size:15px}
 .loop{margin-top:14px;border:1px dashed rgba(255,179,186,.5);border-radius:16px;padding:12px 14px;color:#F3D3D7;font-size:15px}
 /* two columns */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -136,7 +137,8 @@ footer{padding:28px 0 44px;color:var(--mute);font-size:14px;text-align:center}
 
 <section aria-labelledby="h-plan">
   <h2 id="h-plan">10개의 방 지도</h2>
-  <p class="mute">정답은 적지 않았습니다. 방마다 무엇을 정하는지만 알면 충분합니다. 방은 10개이고, <b>6T</b>(5번과 6번 방 사이)와 <b>7W</b>(7번과 8번 방 사이)는 방이 아니라 추가 판단 단계라, 화면 위에는 "방 6T / 10"처럼 따로 표시됩니다.</p>
+  <p class="mute">정답은 적지 않았습니다. 방마다 무엇을 정하는지만 알면 충분합니다.</p>
+  <p class="steps-note"><b>방은 10개, 판단 단계는 12개입니다.</b> <b>6T</b>(5번과 6번 방 사이)와 <b>7W</b>(7번과 8번 방 사이)는 방이 아니라 추가 판단 단계입니다. 화면 위 "방 6T / 10"의 <b>/ 10</b>은 방 개수 기준이고, 아래 진행 막대는 12칸으로 모든 단계를 보여 줍니다.</p>
   <div class="plan">
     <div class="room"><div class="no">01</div><h3>쌍둥이 열쇠</h3><p>보이지 않는 끈으로 이어진 두 열쇠. 결과 쌍을 고릅니다. 출구가 무엇을 요구하는지 읽어 보세요.</p></div>
     <div class="room"><div class="no">02</div><h3>첫 번째 관측</h3><p>측정기를 골라 첫 열쇠를 읽습니다. 나온 숫자 <b>A</b>는 기록됩니다.</p></div>

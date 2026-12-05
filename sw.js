@@ -1,5 +1,5 @@
 /* NEVERENDING QROOM — offline app shell. Bump VERSION on every release (tools/build.py does it). */
-var VERSION = 'qroom-1.0.1';
+var VERSION = 'qroom-1.0.2';
 var SHELL = [
   './', 'index.html', 'guide.html', 'manifest.webmanifest', 'src/styles.css',
   'src/core/engine.js', 'src/i18n.js', 'src/store.js', 'src/audio.js', 'src/scenes.js', 'src/card.js', 'src/app.js',

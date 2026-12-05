@@ -106,6 +106,7 @@
       ['기록', '측정한 숫자와 선택은 지도·기록에 남습니다. 9번 금고에서 필요합니다.'],
       ['재도전', '틀리면 1번 방으로. 같은 문제로 바로 다시 도전하고, 원인 방을 확인하세요.']
     ],
+    past3_door: '5번 방에서 고른 문({door})은 바꿀 수 없습니다. 빛 방향을 이 문에 맞춰야 출구가 열립니다.', past3_mismatch: '이 빛 방향은 5번 방 문({door})과 어긋납니다. 확정하면 실패로 끝납니다.', update_ready: '새 버전이 준비됐습니다. 홈으로 나갔다가 다시 열면 적용됩니다.', steps_note: '방은 10개, 판단 단계는 12개입니다. 6T(시간 균열)와 7W(공간 워프)는 방 사이의 추가 단계라 화면에 "방 6T / 10"처럼 표시됩니다.',
     keys_help: '키보드: 1–4 선택 · Enter 확정 · H 힌트 · M 지도 · Esc 메뉴 · 결과 화면에서 R 다시 도전 · N 새 도전', lab_mirror_rules: '미러 규칙 · 출구는 같은 두 숫자 · X 측정만 인정 · 0°는 R, 180°는 L · 거울은 같은 쪽', cause_past3: '3번 방의 빛 방향을 고친 뒤 5번 방 문과 어긋났습니다. 다음에는 빛 방향을 이미 고른 문에 맞추거나 현재를 유지하세요.',
 
     about_title: '정보', version: '버전 {v} · 규칙 {r}',
@@ -243,6 +244,7 @@
       ['Record', 'Measured digits and choices go to the map & log. The Room 9 vault needs them.'],
       ['Retry', 'Wrong? Back to Room 1. Retry the same puzzle instantly and check the cause room.']
     ],
+    past3_door: 'The Room 5 door is fixed at {door}. Turn the light to match it, or the exit stays shut.', past3_mismatch: 'This light direction does not match the Room 5 door ({door}). Confirming it ends the run.', update_ready: 'A new version is ready. Go home and reopen the game to apply it.', steps_note: 'There are 10 rooms and 12 decision steps. 6T (Time fracture) and 7W (Space warp) are extra steps between rooms, shown as "Room 6T / 10".',
     keys_help: 'Keyboard: 1–4 pick · Enter confirm · H hint · M map · Esc menu · on the result screen R retry · N new run', lab_mirror_rules: 'Mirror rules · exit wants two equal digits · only X measurements count · 0° → R, 180° → L · mirror on the same side', cause_past3: 'After fixing the light in Room 3 it no longer matched the Room 5 door. Next time turn the light to match the door you chose, or stay in the present.',
 
     about_title: 'About', version: 'Version {v} · rules {r}',
@@ -379,6 +381,7 @@
       ['記録', '測定した数字と選択はマップと記録に残ります。部屋9の金庫で必要です。'],
       ['再挑戦', '間違えたら部屋1へ。同じ問題にすぐ再挑戦し、原因の部屋を確認しよう。']
     ],
+    past3_door: '部屋5の扉は{door}で固定です。光の向きをこの扉に合わせないと出口は開きません。', past3_mismatch: 'この光の向きは部屋5の扉（{door}）と合いません。決定すると失敗になります。', update_ready: '新しいバージョンの準備ができました。ホームに戻って開き直すと適用されます。', steps_note: '部屋は10、判断ステップは12です。6Tと7Wは部屋の間の追加ステップで、「部屋 6T / 10」のように表示されます。',
     keys_help: 'キーボード：1–4 選択・Enter 決定・H ヒント・M マップ・Esc メニュー・結果画面で R 再挑戦・N 新しい挑戦', lab_mirror_rules: 'ミラー規則・出口は同じ数字2つ・X測定のみ有効・0°はR、180°はL・鏡は同じ側', cause_past3: '部屋3の光の向きを直したあと、部屋5の扉と合わなくなりました。次は光の向きを選んだ扉に合わせるか、現在のままにしてください。',
 
     about_title: '情報', version: 'バージョン {v}・ルール {r}',
@@ -515,6 +518,7 @@
       ['记录', '测得的数字和选择都会留在地图和记录里，第9号房的保险库需要它们。'],
       ['再挑战', '答错就回到第1号房。立即挑战同一题，并查看原因房间。']
     ],
+    past3_door: '5号房间的门已固定为{door}。光的方向要与这扇门一致，出口才会打开。', past3_mismatch: '这个光的方向与5号房间的门（{door}）不一致。确认后本局将失败。', update_ready: '新版本已就绪。回到主页后重新打开即可应用。', steps_note: '共有10个房间、12个决策步骤。6T和7W是房间之间的额外步骤，显示为“房间 6T / 10”。',
     keys_help: '键盘：1–4 选择 · Enter 确认 · H 提示 · M 地图 · Esc 菜单 · 结果画面中 R 再次挑战 · N 新挑战', lab_mirror_rules: '镜像规则 · 出口需要两个相同数字 · 只认X测量 · 0°对应R，180°对应L · 镜子在同一侧', cause_past3: '修改第3号房的光的方向后，它与第5号房的门不再一致。下次请让光的方向对准已选的门，或保持现在。',
 
     about_title: '关于', version: '版本 {v} · 规则 {r}',
