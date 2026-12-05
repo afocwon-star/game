@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var E = window.QRoomEngine, I = window.QI18N, A = window.QAudio, St = window.QStore, Sc = window.QScenes, Card = window.QCard;
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
   var t = I.t;
   var $app = document.getElementById('app');
   var $live = document.getElementById('live');
@@ -175,7 +175,7 @@
   }
   function saveRun() {
     if (!run) { St.remove('run'); return; }
-    St.set('run', { ctx: run.ctx, actions: run.actions, hintsUsed: run.hintsUsed, hintSteps: run.hintSteps, prediction: run.prediction, attempt: run.attempt, downUsed: run.downUsed, practice: run.practice, v: E.RULES_VERSION });
+    St.set('run', { ctx: run.ctx, actions: run.actions, hintsUsed: run.hintsUsed, hintSteps: run.hintSteps, prediction: run.prediction, attempt: run.attempt, downUsed: run.downUsed, practice: run.practice, ms: run.ms || 0, v: E.RULES_VERSION });
   }
   function loadSavedRun() {
     var r = St.get('run');
@@ -191,7 +191,7 @@
   }
   function startRun(ctx, o) {
     o = o || {};
-    run = { ctx: ctx, actions: [], hintsUsed: 0, hintSteps: [], prediction: null, attempt: o.attempt || 1, downUsed: !!o.downUsed, practice: !!o.practice };
+    run = { ctx: ctx, actions: [], hintsUsed: 0, hintSteps: [], prediction: null, attempt: o.attempt || 1, downUsed: !!o.downUsed, practice: !!o.practice, ms: o.ms || 0, since: Date.now() };
     pick = null; result = null; comp = 'start';
     S.stats.attempts++; persist('stats');
     S.progress.lastLab = ctx.lab; S.progress.lastMode = ctx.mode;
@@ -203,9 +203,28 @@
     render(true);
   }
   function resumeRun(r) {
-    run = { ctx: r.ctx, actions: r.actions.slice(), hintsUsed: r.hintsUsed || 0, hintSteps: r.hintSteps || [], prediction: r.prediction === undefined ? null : r.prediction, attempt: r.attempt || 1, downUsed: !!r.downUsed, practice: !!r.practice };
+    run = { ctx: r.ctx, actions: r.actions.slice(), hintsUsed: r.hintsUsed || 0, hintSteps: r.hintSteps || [], prediction: r.prediction === undefined ? null : r.prediction, attempt: r.attempt || 1, downUsed: !!r.downUsed, practice: !!r.practice, ms: r.ms || 0, since: Date.now() };
     pick = null; result = null; comp = null; view = 'play';
     A.unlock(); render(true);
+  }
+
+  /* ---------- play time (local only, never scored) ---------- */
+  // Active time on the current puzzle, summed over its attempts. Hidden tabs do not count and one idle gap counts at most 5 minutes.
+  var IDLE_CAP = 5 * 60 * 1000;
+  function clock(stop) {
+    if (!run) return;
+    var now = Date.now();
+    if (run.since) {
+      var d = Math.max(0, Math.min(now - run.since, IDLE_CAP)), lab = run.ctx.lab || 'origin';
+      if (d) { run.ms = (run.ms || 0) + d; S.stats.ms[lab] = (S.stats.ms[lab] || 0) + d; persist('stats'); }
+    }
+    run.since = stop || document.hidden ? 0 : now;
+  }
+  function fmtTime(ms) {
+    var m = Math.round((ms || 0) / 60000);
+    if (!ms) return '—';
+    if (m < 1) return t('time_s', { n: Math.max(1, Math.round(ms / 1000)) });
+    return m < 60 ? t('time_m', { n: m }) : t('time_hm', { h: Math.floor(m / 60), m: m % 60 });
   }
 
   /* ---------- actions ---------- */
@@ -277,9 +296,11 @@
   }
 
   function onFail(cause) {
-    S.stats.fails++; persist('stats');
+    clock(true);
+    var flab = run.ctx.lab || 'origin';
+    S.stats.fails++; S.stats.labFails[flab] = (S.stats.labFails[flab] || 0) + 1; persist('stats');
     S.progress.lastCause = cause; persist('progress');
-    result = { ok: false, cause: cause, ctx: run.ctx, attempt: run.attempt, actions: run.actions.slice() };
+    result = { ok: false, cause: cause, ctx: run.ctx, attempt: run.attempt, actions: run.actions.slice(), ms: run.ms || 0 };
     St.remove('run');
     A.play('fail'); haptic([30, 60, 30]);
     playFx('fail', 'LOOP ↺ 01<small>' + h(t('fail_title')) + '</small>', function () { view = 'result'; render(true); }, 1100);
@@ -290,6 +311,7 @@
     S.ach[id] = Date.now(); list.push(id);
   }
   function onWin(n) {
+    clock(true);
     var ctx = run.ctx, s = n.s, labId = ctx.lab;
     var verify = E.replay(ctx, run.actions);
     var route = E.routeOf(s), sc = E.score(ctx, run.actions, run.hintsUsed);
@@ -299,7 +321,7 @@
     var eligible = !run.downUsed && !run.practice && ctx.tier === unl && (ctx.tier !== 1 || run.hintsUsed === 0);
     if (eligible) {
       if (ctx.tier < 4) { S.progress.unlocked[labId] = unl + 1; promo = 'promoted'; unlockAch(['silver', 'gold', 'diamond', 'quantum'][unl], newAch); }
-      else { S.progress.mastered[labId] = true; promo = 'master'; }
+      else { S.progress.mastered[labId] = true; S.progress.masterMs[labId] = S.stats.ms[labId] || 0; S.progress.masterFails[labId] = S.stats.labFails[labId] || 0; promo = 'master'; }
     } else if (run.downUsed) promo = 'down';
     if (labId === 'origin' && !S.progress.labs.mirror) { S.progress.labs.mirror = true; labUnlocked = true; }
     var codex = S.codex[labId] || (S.codex[labId] = {});
@@ -319,14 +341,14 @@
     var rec = {
       ts: Date.now(), lab: labId, mode: ctx.mode, day: ctx.day, tier: ctx.tier, seed: ctx.seed, score: sc.total, eff: sc.efficiency, actions: run.actions.length,
       min: sc.min, hints: run.hintsUsed, pred: pred, route: route, space: (s.warp ? 1 : 0) + (s.repaired ? 1 : 0), char: S.profile.character,
-      nick: S.profile.nickname || '', assisted: !!(run.downUsed || run.practice), code: E.encodeChallenge(ctx), attempt: run.attempt
+      nick: S.profile.nickname || '', assisted: !!(run.downUsed || run.practice), code: E.encodeChallenge(ctx), attempt: run.attempt, ms: run.ms || 0, fails: run.attempt - 1
     };
     S.records.push(rec);
     if (S.records.length > 400) S.records = S.records.slice(-400);
     S.stats.escapes++;
     persist('records', 'progress', 'codex', 'ach', 'stats');
     St.remove('run');
-    result = { ok: true, ctx: ctx, s: s, route: route, score: sc, pred: pred, promo: promo, newAch: newAch, newRoute: newRoute, labUnlocked: labUnlocked, verify: verify, hash: E.stateHash(s), actions: run.actions.slice(), attempt: run.attempt, hintsUsed: run.hintsUsed, rec: rec, downUsed: run.downUsed, practice: run.practice };
+    result = { ok: true, ctx: ctx, s: s, route: route, score: sc, pred: pred, promo: promo, newAch: newAch, newRoute: newRoute, labUnlocked: labUnlocked, verify: verify, hash: E.stateHash(s), actions: run.actions.slice(), attempt: run.attempt, ms: run.ms || 0, hintsUsed: run.hintsUsed, rec: rec, downUsed: run.downUsed, practice: run.practice };
     A.play('win'); haptic([20, 40, 20, 40, 60]);
     playFx('win', 'EXIT<small>' + h(t('win_title')) + '</small>', function () {
       view = 'result'; render(true); confetti();
@@ -341,7 +363,7 @@
   function retrySame() {
     var r = result || {};
     var ctx = r.ctx || run.ctx;
-    startRun(ctx, { attempt: (r.attempt || run.attempt || 1) + 1, downUsed: run && run.downUsed, practice: run && run.practice });
+    startRun(ctx, { attempt: (r.attempt || run.attempt || 1) + 1, downUsed: run && run.downUsed, practice: run && run.practice, ms: r.ms || (run && run.ms) || 0 });
   }
   function canDowngrade() { return run && !run.downUsed && !run.practice && E.TIERS[run.ctx.tier].downgrade; }
   function downgrade() {
@@ -516,7 +538,8 @@
         '<div class="metric"><small>' + h(t('actions')) + '</small><b>' + r.actions.length + '</b> <span class="fine">' + h(t('min_actions', { n: r.score.min })) + '</span></div>' +
         '<div class="metric"><small>' + h(t('route')) + '</small><b>' + h(t('routes')[r.route]) + '</b><br><span class="fine">' + h(t('routes_d')[r.route]) + '</span></div>' +
         '<div class="metric"><small>' + h(t('prediction')) + '</small><b>' + h(predText) + '</b></div>' +
-        '<div class="metric"><small>' + h(t('st_attempts')) + '</small><b>' + r.attempt + '</b></div></section>';
+        '<div class="metric"><small>' + h(t('st_attempts')) + '</small><b>' + r.attempt + '</b></div>' +
+        '<div class="metric"><small>' + h(t('play_time')) + '</small><b>' + h(fmtTime(r.ms)) + '</b> <span class="fine">' + h(t('fails_n', { n: r.attempt - 1 })) + '</span></div></section>';
       var next = r.promo === 'promoted' && ctx.tier < 4;
       out += '<section class="actions-row">' +
         (next ? '<button class="btn primary xl" data-act="nexttier">' + icon('play') + h(t('next_tier', { tier: tierName(ctx.tier + 1) })) + '</button>' : '<button class="btn primary xl" data-act="newrun">' + icon('play') + h(t('new_run')) + ' <span class="k">N</span></button>') +
@@ -533,7 +556,8 @@
         '<div class="cause-box"><div class="cause-no">' + (cause < 10 ? '0' : '') + cause + '</div><div><small class="muted">' + h(t('fail_cause')) + '</small><div style="font-weight:800;font-size:1.1em">' + h(I.room(String(cause), 't', ctx.lab)) + '</div><div class="fine" style="margin-top:4px">' + h(tier <= 1 ? I.room(String(cause), 'h', ctx.lab) : t('fail_review')) + '</div>' + (cause === 3 && r.actions.indexOf('past3') >= 0 ? '<div class="fine" style="margin-top:6px;color:#FFE7C2">' + h(t('cause_past3')) + '</div>' : '') + '</div></div>' :
         '<div class="cause-box"><div class="cause-no">?</div><div><small class="muted">' + h(t('fail_category')) + '</small><div style="font-weight:800;font-size:1.1em">' + h(t('cat_' + E.causeCategory(cause))) + '</div><div class="fine" style="margin-top:4px">' + h(t('fail_review')) + '</div></div></div>';
       out += '<main class="result"><section class="panel result-hero fail"><div class="row" style="justify-content:center"><span class="chip">' + h(tierName(tier)) + '</span><span class="chip">' + h(labName(ctx.lab)) + '</span><span class="chip">' + h(t('attempt_n', { n: r.attempt })) + '</span></div>' +
-        '<h1 tabindex="-1" id="resulttitle">' + h(t('fail_title')) + '</h1><p class="muted" style="margin:0">' + h(t('fail_sub')) + '</p>' + causeBox + '</section>';
+        '<h1 tabindex="-1" id="resulttitle">' + h(t('fail_title')) + '</h1><p class="muted" style="margin:0">' + h(t('fail_sub')) + '</p>' + causeBox +
+        '<p class="fine" style="margin:0">' + h(t('play_time') + ' · ' + fmtTime(r.ms) + ' · ' + t('attempt_n', { n: r.attempt })) + '</p></section>';
       out += '<section class="actions-row"><button class="btn primary xl" data-act="retry">' + icon('retry') + '<span>' + h(t('retry_same')) + '<span class="cta-sub">' + h(t('retry_note')) + '</span></span> <span class="k">R</span></button>' +
         '<button class="btn" data-act="reviewmap">' + icon('map') + h(t('map_title')) + '</button>' +
         (canDowngrade() ? '<button class="btn" data-act="downgrade">' + icon('down') + '<span>' + h(t('downgrade')) + '<span class="cta-sub">' + h(t('downgrade_d')) + '</span></span></button>' : '') +
@@ -628,7 +652,7 @@
         out += '<ol class="rank-list">' + rows.map(function (r, i) {
           if (val(r) !== prev) { pos = i + 1; prev = val(r); }
           var ch = CHARS[r.char] || CHARS[0];
-          return '<li><span class="pos">' + pos + '</span><img src="' + charImg(r.char || 0) + '" alt=""><span><b>' + h(r.nick || ch.name[L]) + '</b><br><span class="meta">' + h(t('routes')[r.route] + ' · ' + t('actions_n', { n: r.actions }) + ' · ' + new Date(r.ts).toLocaleDateString(I.htmlLang())) + '</span></span><span class="val">' + val(r) + '</span></li>';
+          return '<li><span class="pos">' + pos + '</span><img src="' + charImg(r.char || 0) + '" alt=""><span><b>' + h(r.nick || ch.name[L]) + '</b><br><span class="meta">' + h(t('routes')[r.route] + ' · ' + t('actions_n', { n: r.actions }) + (r.ms ? ' · ' + fmtTime(r.ms) : '') + ' · ' + new Date(r.ts).toLocaleDateString(I.htmlLang())) + '</span></span><span class="val">' + val(r) + '</span></li>';
         }).join('') + '</ol>';
       }
       out += '<p class="fine" style="margin:0">' + h(t('rank_note')) + '</p>';
@@ -653,6 +677,14 @@
       out += '<div class="stats">' + [[t('st_escapes'), S.stats.escapes], [t('st_attempts'), S.stats.attempts], [t('st_best'), best || '—'], [t('st_routes'), found + '/8'], [t('st_master'), E.LAB_IDS.filter(function (l) { return S.progress.mastered[l]; }).length + '/2']].map(function (x) {
         return '<div class="metric"><small>' + h(x[0]) + '</small><b>' + h(x[1]) + '</b></div>';
       }).join('') + '</div>';
+      var mm = S.progress.masterMs, full = E.LAB_IDS.every(function (l) { return mm[l] != null; });
+      out += '<p class="label" style="margin:6px 0 0">' + h(t('time_title')) + '</p><div class="stats">' +
+        E.LAB_IDS.map(function (l) {
+          return '<div class="metric"><small>' + h(labName(l)) + '</small><b>' + h(fmtTime(S.stats.ms[l])) + '</b> <span class="fine">' + h(t('fails_n', { n: S.stats.labFails[l] || 0 })) + '</span>' +
+            (mm[l] != null ? '<br><span class="fine">' + h(t('master_in', { v: fmtTime(mm[l]), n: S.progress.masterFails[l] || 0 })) + '</span>' : '') + '</div>';
+        }).join('') +
+        '<div class="metric"><small>' + h(t('full_clear')) + '</small><b>' + h(full ? fmtTime(mm.origin + mm.mirror) : '—') + '</b></div></div>' +
+        '<p class="fine" style="margin:0">' + h(t('time_note')) + '</p>';
     }
     return out;
   }
@@ -763,6 +795,7 @@
   /* ---------- events ---------- */
   function act(name, el, e) {
     var v = el && el.getAttribute('data-v');
+    if (view === 'play' && run) clock();
     A.unlock();
     switch (name) {
       case 'home': if (e) e.preventDefault(); if (view === 'play') return act('quit'); view = 'home'; render(); break;
@@ -778,8 +811,8 @@
       case 'map': openSheet('map', t('map_title'), mapSheetBody()); break;
       case 'reviewmap': openSheet('map', t('map_title'), mapSheetBodyResult()); break;
       case 'pause': openSheet('pause', t('menu'), pauseBody()); break;
-      case 'restartsame': confirmDialog(t('restart_title'), t('restart_body'), t('restart'), function () { startRun(run.ctx, { attempt: run.attempt + 1, downUsed: run.downUsed, practice: run.practice }); }); break;
-      case 'quit': closeSheet(true); saveRun(); view = 'home'; run = null; render(); toast(h(t('quit_body')), '', 2400); break;
+      case 'restartsame': confirmDialog(t('restart_title'), t('restart_body'), t('restart'), function () { clock(); startRun(run.ctx, { attempt: run.attempt + 1, downUsed: run.downUsed, practice: run.practice, ms: run.ms }); }); break;
+      case 'quit': closeSheet(true); clock(true); saveRun(); view = 'home'; run = null; render(); toast(h(t('quit_body')), '', 2400); break;
       case 'downgrade': closeSheet(true); downgrade(); break;
       case 'retry': retrySame(); break;
       case 'newrun': startRun(newCtx(result.ctx.lab, result.ctx.mode, Math.min(result.ctx.tier, S.progress.unlocked[result.ctx.lab]))); break;
@@ -844,6 +877,7 @@
     else if (a === 'nick') { S.profile.nickname = el.value.slice(0, 20); persist('profile'); }
   });
   document.addEventListener('keydown', function (e) {
+    if (view === 'play' && run) clock();
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
       if (e.key === 'Enter' && e.target.id === 'codein') playCode();
       if (e.key === 'Escape') closeSheet();
@@ -880,7 +914,10 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) A.suspend(); else A.resume(); });
+  document.addEventListener('visibilitychange', function () {
+    if (view === 'play' && run) { if (document.hidden) { clock(true); saveRun(); } else run.since = Date.now(); }
+    if (document.hidden) A.suspend(); else A.resume();
+  });
   if (window.matchMedia) { try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { applySettings(); }); } catch (e) { } }
   if (window.matchMedia) { try { matchMedia('(min-width: 980px)').addEventListener('change', function () { if (view === 'play' && run) render(false); }); } catch (e) { } }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; if (view === 'home' && !sheetEl) render(); });

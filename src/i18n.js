@@ -107,6 +107,7 @@
       ['재도전', '틀리면 1번 방으로. 같은 문제로 바로 다시 도전하고, 원인 방을 확인하세요.']
     ],
     past3_door: '5번 방에서 고른 문({door})은 바꿀 수 없습니다. 빛 방향을 이 문에 맞춰야 출구가 열립니다.', past3_mismatch: '이 빛 방향은 5번 방 문({door})과 어긋납니다. 확정하면 실패로 끝납니다.', update_ready: '새 버전이 준비됐습니다. 홈으로 나갔다가 다시 열면 적용됩니다.', steps_note: '방은 10개, 판단 단계는 12개입니다. 6T(시간 균열)와 7W(공간 워프)는 방 사이의 추가 단계라 화면에 "방 6T / 10"처럼 표시됩니다.',
+    play_time: '걸린 시간', fails_n: '실패 {n}회', time_s: '{n}초', time_m: '{n}분', time_hm: '{h}시간 {m}분', time_title: '플레이 시간', master_in: '마스터까지 {v} · 실패 {n}회', full_clear: '완파 (두 랩 마스터)', time_note: '실제로 화면을 보고 있던 시간만 셉니다. 탭을 닫거나 다른 앱으로 가면 멈추고, 한 번에 5분 넘게 멈춰 있으면 5분까지만 셉니다. 이 기기에만 저장되며 점수와 순위에는 반영되지 않습니다.',
     keys_help: '키보드: 1–4 선택 · Enter 확정 · H 힌트 · M 지도 · Esc 메뉴 · 결과 화면에서 R 다시 도전 · N 새 도전', lab_mirror_rules: '미러 규칙 · 출구는 같은 두 숫자 · X 측정만 인정 · 0°는 R, 180°는 L · 거울은 같은 쪽', cause_past3: '3번 방의 빛 방향을 고친 뒤 5번 방 문과 어긋났습니다. 다음에는 빛 방향을 이미 고른 문에 맞추거나 현재를 유지하세요.',
 
     about_title: '정보', version: '버전 {v} · 규칙 {r}',
@@ -245,6 +246,7 @@
       ['Retry', 'Wrong? Back to Room 1. Retry the same puzzle instantly and check the cause room.']
     ],
     past3_door: 'The Room 5 door is fixed at {door}. Turn the light to match it, or the exit stays shut.', past3_mismatch: 'This light direction does not match the Room 5 door ({door}). Confirming it ends the run.', update_ready: 'A new version is ready. Go home and reopen the game to apply it.', steps_note: 'There are 10 rooms and 12 decision steps. 6T (Time fracture) and 7W (Space warp) are extra steps between rooms, shown as "Room 6T / 10".',
+    play_time: 'Time taken', fails_n: '{n} fails', time_s: '{n}s', time_m: '{n} min', time_hm: '{h} h {m} min', time_title: 'Play time', master_in: 'Mastered in {v} · {n} fails', full_clear: 'Full clear (both labs mastered)', time_note: 'Only time with the game on screen counts. It pauses when you leave the tab or app, and any single idle stretch counts for at most 5 minutes. Stored on this device only; never part of score or rank.',
     keys_help: 'Keyboard: 1–4 pick · Enter confirm · H hint · M map · Esc menu · on the result screen R retry · N new run', lab_mirror_rules: 'Mirror rules · exit wants two equal digits · only X measurements count · 0° → R, 180° → L · mirror on the same side', cause_past3: 'After fixing the light in Room 3 it no longer matched the Room 5 door. Next time turn the light to match the door you chose, or stay in the present.',
 
     about_title: 'About', version: 'Version {v} · rules {r}',
@@ -382,6 +384,7 @@
       ['再挑戦', '間違えたら部屋1へ。同じ問題にすぐ再挑戦し、原因の部屋を確認しよう。']
     ],
     past3_door: '部屋5の扉は{door}で固定です。光の向きをこの扉に合わせないと出口は開きません。', past3_mismatch: 'この光の向きは部屋5の扉（{door}）と合いません。決定すると失敗になります。', update_ready: '新しいバージョンの準備ができました。ホームに戻って開き直すと適用されます。', steps_note: '部屋は10、判断ステップは12です。6Tと7Wは部屋の間の追加ステップで、「部屋 6T / 10」のように表示されます。',
+    play_time: 'かかった時間', fails_n: '失敗 {n}回', time_s: '{n}秒', time_m: '{n}分', time_hm: '{h}時間{m}分', time_title: 'プレイ時間', master_in: 'マスターまで {v}・失敗 {n}回', full_clear: '完全クリア（2つのラボをマスター）', time_note: '画面を見ていた時間だけを数えます。タブやアプリを離れると止まり、5分以上操作がないときは5分までしか数えません。この端末にだけ保存され、スコアや順位には影響しません。',
     keys_help: 'キーボード：1–4 選択・Enter 決定・H ヒント・M マップ・Esc メニュー・結果画面で R 再挑戦・N 新しい挑戦', lab_mirror_rules: 'ミラー規則・出口は同じ数字2つ・X測定のみ有効・0°はR、180°はL・鏡は同じ側', cause_past3: '部屋3の光の向きを直したあと、部屋5の扉と合わなくなりました。次は光の向きを選んだ扉に合わせるか、現在のままにしてください。',
 
     about_title: '情報', version: 'バージョン {v}・ルール {r}',
@@ -519,6 +522,7 @@
       ['再挑战', '答错就回到第1号房。立即挑战同一题，并查看原因房间。']
     ],
     past3_door: '5号房间的门已固定为{door}。光的方向要与这扇门一致，出口才会打开。', past3_mismatch: '这个光的方向与5号房间的门（{door}）不一致。确认后本局将失败。', update_ready: '新版本已就绪。回到主页后重新打开即可应用。', steps_note: '共有10个房间、12个决策步骤。6T和7W是房间之间的额外步骤，显示为“房间 6T / 10”。',
+    play_time: '用时', fails_n: '失败 {n} 次', time_s: '{n} 秒', time_m: '{n} 分钟', time_hm: '{h} 小时 {m} 分钟', time_title: '游戏时间', master_in: '精通用时 {v} · 失败 {n} 次', full_clear: '完全通关（两个实验室均精通）', time_note: '只计算游戏显示在屏幕上的时间。离开标签页或应用时暂停，单次闲置最多计 5 分钟。仅保存在本设备上，不计入分数和排名。',
     keys_help: '键盘：1–4 选择 · Enter 确认 · H 提示 · M 地图 · Esc 菜单 · 结果画面中 R 再次挑战 · N 新挑战', lab_mirror_rules: '镜像规则 · 出口需要两个相同数字 · 只认X测量 · 0°对应R，180°对应L · 镜子在同一侧', cause_past3: '修改第3号房的光的方向后，它与第5号房的门不再一致。下次请让光的方向对准已选的门，或保持现在。',
 
     about_title: '关于', version: '版本 {v} · 规则 {r}',

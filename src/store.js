@@ -26,11 +26,11 @@
   var DEFAULTS = {
     settings: { lang: null, large: false, motion: null, sound: true, music: true, volume: 0.7, haptics: true, view: '3d', contrast: false, seenHowto: false },
     profile: { character: 0, nickname: '', style: 0 },
-    progress: { unlocked: { origin: 0, mirror: 0 }, mastered: { origin: false, mirror: false }, labs: { origin: true, mirror: false }, lastLab: 'origin', lastMode: 'standard', lastTier: { origin: 0, mirror: 0 } },
+    progress: { unlocked: { origin: 0, mirror: 0 }, mastered: { origin: false, mirror: false }, masterMs: { origin: null, mirror: null }, masterFails: { origin: null, mirror: null }, labs: { origin: true, mirror: false }, lastLab: 'origin', lastMode: 'standard', lastTier: { origin: 0, mirror: 0 } },
     records: [],
     achievements: {},
     codex: { origin: {}, mirror: {} },
-    stats: { attempts: 0, escapes: 0, fails: 0 },
+    stats: { attempts: 0, escapes: 0, fails: 0, ms: { origin: 0, mirror: 0 }, labFails: { origin: 0, mirror: 0 } },
     run: null
   };
 
