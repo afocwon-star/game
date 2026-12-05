@@ -8,7 +8,11 @@
 
 v1.4 초안(`docs/source-v1.4/`)을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 
-## 실행
+## 플레이
+
+**https://afocwon-star.github.io/game/** — 설치형 웹앱(PWA)이라 홈 화면에 추가하면 오프라인에서도 됩니다.
+
+## 로컬 실행
 
 ```bash
 python3 -m http.server 5173 --bind 127.0.0.1
