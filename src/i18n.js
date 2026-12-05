@@ -99,7 +99,7 @@
     styles: ['선택 안 함', '분석가', '발견가', '설계자', '탐험가'],
     style_lines: ['', '근거를 찾으면 길이 보입니다.', '의외의 연결이 지름길일지도 몰라요.', '기록을 쌓아 실수를 하나씩 지워 봐요.', '아무도 가지 않은 경로를 찾아봐요.'],
 
-    howto_title: '플레이 방법',
+    howto_title: '플레이 방법', full_guide: '한 페이지 가이드 보기 (한국어)',
     howto_steps: [
       ['관찰', '방마다 장치를 눌러 보세요. 결과가 미리 보입니다. 미리보기는 행동으로 세지 않습니다.'],
       ['확정', '마음을 정했다면 선택 확정. 앞의 선택이 뒤의 방에 영향을 줍니다.'],
@@ -236,7 +236,7 @@
     styles: ['None', 'Analyst', 'Discoverer', 'Architect', 'Explorer'],
     style_lines: ['', 'Find the reason and the path appears.', 'An odd connection may be the shortcut.', 'Build your log and erase mistakes one by one.', 'Look for the route nobody took.'],
 
-    howto_title: 'How to play',
+    howto_title: 'How to play', full_guide: 'One-page guide (Korean)',
     howto_steps: [
       ['Observe', 'Tap the devices in each room. You will see a preview. Previews are free.'],
       ['Commit', 'Decided? Confirm. Earlier choices shape later rooms.'],
@@ -372,7 +372,7 @@
     styles: ['選択しない', 'アナリスト', 'ディスカバラー', 'アーキテクト', 'エクスプローラー'],
     style_lines: ['', '根拠を見つければ道が見える。', '意外なつながりが近道かも。', '記録を重ねてミスを一つずつ消そう。', '誰も通らなかった経路を探そう。'],
 
-    howto_title: '遊び方',
+    howto_title: '遊び方', full_guide: '1ページガイド（韓国語）',
     howto_steps: [
       ['観察', '部屋の装置をタップするとプレビューが見えます。プレビューは無料です。'],
       ['決定', '決めたら「決定」。前の選択が後の部屋に影響します。'],
@@ -508,7 +508,7 @@
     styles: ['不选择', '分析者', '发现者', '设计者', '探险者'],
     style_lines: ['', '找到依据，路就会出现。', '意外的联系也许就是捷径。', '积累记录，一点点消除失误。', '去找没人走过的路线。'],
 
-    howto_title: '玩法',
+    howto_title: '玩法', full_guide: '单页指南（韩语）',
     howto_steps: [
       ['观察', '点击房间里的装置即可预览结果。预览不算操作。'],
       ['确认', '想好了就确认。前面的选择会影响后面的房间。'],

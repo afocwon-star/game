@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QROOM 플레이 가이드</title>
+<meta name="description" content="NEVERENDING QROOM 한 페이지 플레이 가이드 — 10개의 방, 시간 제한 없음, 앞의 선택이 뒤의 문을 바꾸는 방탈출 퍼즐.">
+<meta name="theme-color" content="#090E1B">
+<meta property="og:title" content="NEVERENDING QROOM 플레이 가이드">
+<meta property="og:description" content="처음 하는 사람을 위한 한 페이지 설명서">
+<meta property="og:image" content="https://afocwon-star.github.io/game/assets/og.png">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE: friendly lab notes handed to a first-time tester — short, warm, no spoilers.
+   IDEA: the page is the lab's floor plan pinned by the door: ten rooms on one sheet, special rooms flagged.
+   PICTURE: the room plan itself — a snake of ten room tiles with the slip, warp and loop marked on it.
+   COLOUR and TYPE: the game's own night palette (navy, quantum mint, time violet, discovery amber); Space Grotesk + system Korean.
+   LAYOUT: hero with the play button, then the plan, then rules in two calm columns, then what testers should report. */
+:root{color-scheme:dark;--bg:#090E1B;--panel:#121B2D;--line:rgba(138,244,217,.16);--ink:#EAF0FB;--mute:#9AA8C2;--q:#8AF4D9;--t:#BCA7FF;--d:#FFD18E;--e:#FFB3BA;
+--font:"Space Grotesk",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:radial-gradient(1200px 600px at 75% -10%,#1B2550 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
+a{color:var(--q)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:var(--font);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,50px);letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:32px;align-items:center;padding:clamp(28px,5vw,56px) 0 28px}
+.hero p.lead{font-size:18px;color:#C9D4E8;max-width:34em;margin:14px 0 20px}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:linear-gradient(135deg,var(--q),var(--t));color:#0B1020;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 14px 40px -14px rgba(138,244,217,.7)}
+.cta:focus-visible{outline:3px solid var(--d);outline-offset:3px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);background:rgba(18,27,45,.7);border-radius:999px;padding:6px 12px;font-size:14px;color:#C9D4E8}
+.portrait{width:220px;aspect-ratio:1;border-radius:36px;padding:4px;background:linear-gradient(135deg,var(--q),var(--t));box-shadow:0 20px 60px -20px rgba(188,167,255,.8);justify-self:end}
+.portrait img{width:100%;height:100%;object-fit:cover;border-radius:32px;display:block}
+.say{margin-top:12px;font-size:15px;color:var(--mute)}
+.say b{color:var(--q)}
+/* sections */
+section{padding:28px 0}
+.panel{background:rgba(18,27,45,.82);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px)}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.step .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(138,244,217,.12);color:var(--q);margin-bottom:10px}
+.step p{font-size:15px;color:#C9D4E8;margin:0}
+/* room plan */
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:none}
+.room{position:relative;background:linear-gradient(180deg,#16213A,#101828);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px}
+.room .no{font-weight:700;font-size:28px;line-height:1;color:var(--q);opacity:.9}
+.room h3{margin:8px 0 4px;font-size:17px}
+.room p{font-size:14px;color:var(--mute);margin:0}
+.room .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.room.t{border-color:rgba(188,167,255,.55)} .room.t .no{color:var(--t)} .room.t .tag{background:rgba(188,167,255,.18);color:var(--t)}
+.room.w{border-color:rgba(138,244,217,.55)} .room.w .tag{background:rgba(138,244,217,.16);color:var(--q)}
+.room.d{border-color:rgba(255,209,142,.55)} .room.d .no{color:var(--d)} .room.d .tag{background:rgba(255,209,142,.16);color:var(--d)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.legend .lt::before{background:var(--t)} .legend .lw::before{background:var(--q)} .legend .ld::before{background:var(--d)} .legend .le::before{background:var(--e)}
+.loop{margin-top:14px;border:1px dashed rgba(255,179,186,.5);border-radius:16px;padding:12px 14px;color:#F3D3D7;font-size:15px}
+/* two columns */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+ul.clean li:first-child{border-top:0}
+ul.clean b{color:var(--ink)}
+.score{display:grid;gap:8px;margin:6px 0 12px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--q),var(--t))}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-top:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:var(--mute);font-weight:600;border-top:0}
+td:first-child{white-space:nowrap;font-weight:700}
+.tb{color:#E0A36B}.ts{color:#C8D3E6}.tg{color:var(--d)}.td{color:#8FD8FF}.tq{color:var(--t)}
+kbd{font-family:var(--font);font-size:13px;border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;background:#0F1626}
+/* tester */
+.tester{background:linear-gradient(135deg,rgba(255,209,142,.12),rgba(188,167,255,.10));border-color:rgba(255,209,142,.35)}
+.tester ol{margin:0;padding-left:1.3em}
+.tester li{padding:4px 0}
+footer{padding:28px 0 44px;color:var(--mute);font-size:14px;text-align:center}
+@media (max-width:900px){.plan{grid-template-columns:repeat(3,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:18px}
+  .portrait{width:120px;border-radius:26px;justify-self:start;order:-1}.portrait img{border-radius:22px}
+  .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .cta{width:100%;justify-content:center}
+}
+@media (max-width:360px){.flow{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.cta{transition:transform .2s}.cta:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="hero">
+  <div>
+    <h1>NEVERENDING QROOM<br>플레이 가이드</h1>
+    <p class="lead">10개의 방을 지나 출구를 여는 퍼즐입니다. 앞 방에서 고른 것이 뒤 방의 문을 바꿉니다. 마지막 문에서 모든 선택이 맞아야 탈출합니다.</p>
+    <a class="cta" href="https://afocwon-star.github.io/game/">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+      지금 플레이하기
+    </a>
+    <div class="facts">
+      <span class="chip">시간 제한 없음</span><span class="chip">설치·가입 없음</span><span class="chip">휴대폰·PC</span><span class="chip">한국어 · English · 日本語 · 中文</span>
+    </div>
+  </div>
+  <div>
+    <div class="portrait"><img src="assets/characters/lumi.jpg" alt="안내 캐릭터 루미" width="220" height="220"></div>
+    <p class="say"><b>루미</b> · 천천히 봐도 돼요. 시간은 점수에 안 들어가요!</p>
+  </div>
+</header>
+
+<section aria-labelledby="h-flow">
+  <h2 id="h-flow">한 판은 이렇게 흘러갑니다</h2>
+  <div class="flow">
+    <div class="step"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></div>
+      <h3>살펴보기</h3><p>방 그림의 장치를 누르거나 아래 버튼을 고르면 결과가 <b>미리</b> 보입니다. 미리보기는 몇 번을 해도 행동 수에 안 셉니다.</p></div>
+    <div class="step"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <h3>확정하기</h3><p>마음을 정했으면 <b>선택 확정</b>. 그 선택으로 다음 방이 열립니다. 확정한 선택은 뒤에서 다시 쓰입니다.</p></div>
+    <div class="step"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></div>
+      <h3>기억하기</h3><p>측정한 숫자는 실험 기록에 남습니다. 지도 버튼으로 언제든 지나온 방과 선택을 볼 수 있습니다.</p></div>
+    <div class="step"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="1.5"/><circle cx="14" cy="12" r="1" fill="currentColor"/></svg></div>
+      <h3>출구 열기</h3><p>10번 방에서 모든 조건을 한꺼번에 확인합니다. 램프가 전부 켜지면 탈출입니다.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-plan">
+  <h2 id="h-plan">10개의 방 지도</h2>
+  <p class="mute">정답은 적지 않았습니다. 방마다 무엇을 정하는지만 알면 충분합니다.</p>
+  <div class="plan">
+    <div class="room"><div class="no">01</div><h3>쌍둥이 열쇠</h3><p>보이지 않는 끈으로 이어진 두 열쇠. 결과 쌍을 고릅니다. 출구가 무엇을 요구하는지 읽어 보세요.</p></div>
+    <div class="room"><div class="no">02</div><h3>첫 번째 관측</h3><p>측정기를 골라 첫 열쇠를 읽습니다. 나온 숫자 <b>A</b>는 기록됩니다.</p></div>
+    <div class="room"><div class="no">03</div><h3>빛의 방향</h3><p>빛의 방향이 전력이 모일 문을 정합니다.</p></div>
+    <div class="room"><div class="no">04</div><h3>감시실</h3><p>빛의 길을 지켜보는 장치를 켤지 끌지 정합니다.</p></div>
+    <div class="room d"><span class="tag">예측</span><div class="no">05</div><h3>간섭의 문</h3><p>전력이 모이는 문을 고릅니다. 열기 전에 결과를 <b>예측</b>해 볼 수 있습니다(선택).</p></div>
+    <div class="room t"><span class="tag">타임슬립</span><div class="no">6T</div><h3>시간 균열</h3><p>단 한 번, 3번이나 4번 방으로 돌아가 과거를 고칠 수 있습니다. 괜찮다면 현재 유지.</p></div>
+    <div class="room"><div class="no">06</div><h3>터널링 장벽</h3><p>통과 기준을 넘는 벽을 골라 지나갑니다.</p></div>
+    <div class="room"><div class="no">07</div><h3>거울 회로</h3><p>전력선을 알맞은 거울에 잇습니다.</p></div>
+    <div class="room w"><span class="tag">워프</span><div class="no">7W</div><h3>공간 워프</h3><p>앞의 장치가 모두 맞았다면 8번 방을 건너뜁니다. 확신이 없으면 걸어가세요.</p></div>
+    <div class="room"><div class="no">08</div><h3>두 번째 열쇠</h3><p>두 번째 열쇠를 읽습니다. 숫자 <b>B</b>가 기록됩니다.</p></div>
+    <div class="room d"><span class="tag">금고</span><div class="no">09</div><h3>기억의 금고</h3><p>기록해 둔 A와 B를 순서대로 입력합니다.</p></div>
+    <div class="room d"><span class="tag">출구</span><div class="no">10</div><h3>시공간 출구</h3><p>열쇠·관측·전력·장벽·거울·금고를 한 번에 확인합니다.</p></div>
+  </div>
+  <div class="legend"><span class="lt">시간을 거슬러 가는 방</span><span class="lw">공간을 건너뛰는 방</span><span class="ld">기록이 쓰이는 방</span><span class="le">실패하면 1번 방으로</span></div>
+  <p class="loop"><b>실패해도 괜찮아요.</b> 출구에서 조건이 어긋나면 1번 방으로 돌아가고, <b>어느 방이 원인이었는지</b> 알려줍니다. "같은 문제 다시 도전"을 누르면 같은 문제를 그대로 다시 풀 수 있습니다.</p>
+</section>
+
+<section class="cols" aria-label="규칙">
+  <div class="panel">
+    <h2>점수</h2>
+    <div class="score">
+      <div class="bar"><span>탈출</span><i style="width:100%"></i><span>60</span></div>
+      <div class="bar"><span>행동 효율</span><i style="width:33%"></i><span>20</span></div>
+      <div class="bar"><span>힌트 안 씀</span><i style="width:33%"></i><span>20</span></div>
+    </div>
+    <p class="small mute">100점 만점. 적은 행동으로 탈출할수록, 힌트를 덜 쓸수록 높습니다. <b>걸린 시간은 점수에 전혀 들어가지 않습니다.</b> 미리보기와 예측은 행동으로 세지 않습니다.</p>
+    <h2 style="margin-top:22px">도움 받기</h2>
+    <ul class="clean">
+      <li><b>힌트</b> · 오른쪽 위 전구. 브론즈 3회, 실버 1회, 골드부터는 없습니다.</li>
+      <li><b>지도</b> · 지나온 방, 고른 것, 기록한 숫자를 한눈에 봅니다.</li>
+      <li><b>하향 이동권</b> · 실버·골드에서 너무 어려우면 세션당 한 번, 한 등급 낮춰 다시 할 수 있습니다(그 판은 승급에서 빠짐).</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>등급</h2>
+    <table>
+      <thead><tr><th>등급</th><th>달라지는 것</th></tr></thead>
+      <tbody>
+        <tr><td class="tb">브론즈</td><td>쉬운 단서, 힌트 3회. 탈출하면 승급.</td></tr>
+        <tr><td class="ts">실버</td><td>힌트 1회. 힌트 없이 탈출해야 승급.</td></tr>
+        <tr><td class="tg">골드</td><td>단서가 기호로 압축되고 힌트 없음. 정해진 조건으로 탈출.</td></tr>
+        <tr><td class="td">다이아</td><td>정해진 경로까지 맞춰 탈출.</td></tr>
+        <tr><td class="tq">퀀텀</td><td>과거 수정과 워프를 모두 써서 탈출하면 마스터.</td></tr>
+      </tbody>
+    </table>
+    <h2 style="margin-top:22px">더 즐기기</h2>
+    <ul class="clean">
+      <li><b>미러 시프트</b> · 오리진 랩을 한 번 탈출하면 열리는 두 번째 실험실. 같은 방, 뒤집힌 규칙.</li>
+      <li><b>오늘의 도전</b> · 그날은 모두가 같은 문제를 풉니다.</li>
+      <li><b>도전 코드</b> · 결과 화면에서 코드를 복사해 친구에게 보내면, 친구가 <b>정확히 같은 문제</b>에 도전합니다.</li>
+      <li><b>경로 도감</b> · 탈출하는 길은 하나가 아닙니다. 정석·복구·워프·패러독스 경로를 모아 보세요.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cols" aria-label="조작과 설정">
+  <div class="panel">
+    <h2>조작</h2>
+    <ul class="clean">
+      <li><b>터치·마우스</b> · 장치나 아래 버튼을 눌러 미리 보고, 선택 확정.</li>
+      <li><b>키보드</b> · <kbd>1</kbd>–<kbd>4</kbd> 선택 · <kbd>Enter</kbd> 확정 · <kbd>H</kbd> 힌트 · <kbd>M</kbd> 지도 · <kbd>Esc</kbd> 메뉴 · <kbd>R</kbd> 재도전 · <kbd>N</kbd> 새 도전</li>
+      <li><b>이어하기</b> · 중간에 닫아도 자동 저장됩니다. 다시 열면 이어서 합니다.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>편하게 하기</h2>
+    <ul class="clean">
+      <li><b>설정(톱니바퀴)</b> · 언어, 큰 글씨, 고대비, 움직임 줄이기, 효과음·배경음, 진동.</li>
+      <li><b>평면 회로도</b> · 3D 방이 복잡하면 2D 보기로 바꿔 보세요.</li>
+      <li><b>앱처럼 쓰기</b> · 브라우저 메뉴에서 "홈 화면에 추가"하면 오프라인에서도 열립니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="h-test">
+  <div class="panel tester">
+    <h2 id="h-test">테스트해 주시는 분께</h2>
+    <p>플레이하고 나서 아래만 짧게 알려주시면 정말 큰 도움이 됩니다.</p>
+    <ol>
+      <li>첫 탈출까지 몇 번 시도했나요? (막혔다면 몇 번 방에서?)</li>
+      <li>무슨 말인지 헷갈린 문구나 버튼이 있었나요?</li>
+      <li>"원인이 된 방" 안내를 보고 다음에 뭘 바꿀지 알 수 있었나요?</li>
+      <li>실버까지 가 보고 싶었나요? 그만두고 싶었던 순간은?</li>
+      <li>기기와 브라우저 (예: 아이폰 15 사파리, 갤럭시 S23 크롬)</li>
+    </ol>
+    <p class="small mute" style="margin-top:10px">기록은 각자 기기에만 저장되고 어디로도 전송되지 않습니다. 스크린샷을 함께 보내 주시면 더 좋아요.</p>
+  </div>
+</section>
+
+<footer>NEVERENDING QROOM : ASCENSION · 양자역학에서 영감을 받은 게임입니다. 시간 이동과 워프는 SF 설정입니다.</footer>
+</main>
+</body>
+</html>

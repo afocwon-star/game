@@ -1,7 +1,7 @@
 /* NEVERENDING QROOM — offline app shell. Bump VERSION on every release (tools/build.py does it). */
 var VERSION = 'qroom-1.0.0';
 var SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'src/styles.css',
+  './', 'index.html', 'guide.html', 'manifest.webmanifest', 'src/styles.css',
   'src/core/engine.js', 'src/i18n.js', 'src/store.js', 'src/audio.js', 'src/scenes.js', 'src/card.js', 'src/app.js',
   'assets/brand/mark.svg', 'assets/icons/favicon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png',

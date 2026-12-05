@@ -645,7 +645,7 @@
   }
   function howtoBody() {
     return '<ol class="howto" style="margin:0;padding:0">' + t('howto_steps').map(function (x) { return '<li><div><b>' + h(x[0]) + '</b><span>' + h(x[1]) + '</span></div></li>'; }).join('') + '</ol>' +
-      '<div class="callout q">' + h(t('no_time')) + '</div><p class="fine" style="margin:0">' + h(t('keys_help')) + '<br>' + h(t('note_science')) + '</p>';
+      '<div class="callout q">' + h(t('no_time')) + '</div>' + (window.QROOM_SINGLE ? '' : '<a class="btn" href="guide.html" target="_blank" rel="noopener">' + h(t('full_guide')) + '</a>') + '<p class="fine" style="margin:0">' + h(t('keys_help')) + '<br>' + h(t('note_science')) + '</p>';
   }
   function aboutBody() {
     return '<div style="display:flex;gap:14px;align-items:center"><div style="width:72px">' + MARK + '</div><div><b>NEVERENDING QROOM : ASCENSION</b><br><span class="fine">' + h(t('version', { v: VERSION, r: E.RULES_VERSION })) + '</span></div></div>' +

@@ -19,7 +19,7 @@ WEB = DIST / "web"
 
 SCRIPTS = ["src/core/engine.js", "src/i18n.js", "src/store.js", "src/audio.js",
            "src/scenes.js", "src/card.js", "src/app.js"]
-COPY = ["index.html", "manifest.webmanifest", "sw.js", "src", "assets"]
+COPY = ["index.html", "guide.html", "manifest.webmanifest", "sw.js", "src", "assets"]
 SKIP_IN_WEB = {".DS_Store"}
 
 
