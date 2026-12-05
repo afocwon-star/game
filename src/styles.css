@@ -322,6 +322,7 @@ input[type=range] { accent-color: var(--q); width: min(220px, 50vw); }
 .toast { padding: 12px 16px; border-radius: 14px; background: rgba(23, 35, 56, .96); border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font-weight: 700; font-size: .92em; animation: toastIn .35s cubic-bezier(.2, .9, .2, 1); display: flex; gap: 10px; align-items: center; }
 .toast.d { border-color: rgba(255, 209, 142, .6); }
 .toast.q { border-color: rgba(138, 244, 217, .6); }
+.toast.e { border-color: rgba(255, 179, 186, .6); }
 .toast.out { animation: toastOut .3s forwards; }
 .fx { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; pointer-events: auto; overflow: hidden; }
 .fx-label { font: 800 clamp(28px, 7vw, 64px)/1 var(--font-display); letter-spacing: .08em; text-align: center; text-shadow: 0 0 30px currentColor; }

@@ -698,15 +698,32 @@
       code: r.rec.code, nickname: S.profile.nickname, labels: { route: t('route'), actions: t('actions'), min: t('min_actions', { n: r.score.min }), prediction: t('prediction'), noTime: t('no_time') }, L: L
     };
   }
-  function download(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
-  function saveCard() { Card.draw(cardData(result)).then(function (c) { download(c.url, 'neverending-qroom-' + result.rec.code + '.png'); toast(icon('check') + h(t('save_card')), 'q'); }); }
+  function anchorDownload(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  // Inside a sandboxed host (claude.ai artifact) plain downloads are blocked: use the host's save API when it exists.
+  var hostDownloads = null;
+  if (window.QROOM_SINGLE && window.claude && typeof window.claude.use === 'function') {
+    try { window.claude.use('downloads').then(function (ns) { hostDownloads = ns; }, function () { }); } catch (e) { }
+  }
+  function saveFile(blob, name) {
+    if (hostDownloads) {
+      hostDownloads.save({ filename: name, data: blob }).then(function () { toast(icon('check') + h(t('saved')), 'q'); }, function (err) {
+        if (!err || err.code !== 'declined') toast(h(t('save_fail')), 'e');
+      });
+      return;
+    }
+    anchorDownload(blob, name); toast(icon('check') + h(t('saved')), 'q');
+  }
+  function saveCard() { Card.draw(cardData(result)).then(function (c) { saveFile(c.blob, 'neverending-qroom-' + result.rec.code + '.png'); }); }
   function share() {
     var text = shareText(result);
     if (navigator.share) {
       Card.draw(cardData(result)).then(function (c) {
         var data = { title: 'NEVERENDING QROOM', text: text };
         try { var file = new File([c.blob], 'neverending-qroom.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file]; } catch (e) { }
-        navigator.share(data).catch(function () { });
+        navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') copy(text); });
       });
     } else copy(text);
   }
@@ -717,9 +734,7 @@
       context: r.ctx, actions: r.actions, hintsUsed: r.hintsUsed, prediction: r.pred, route: r.route, score: r.score, stateHash: r.hash,
       assisted: !!(r.downUsed || r.practice), result: 'escape', replay: { ok: r.verify.ok, route: r.verify.route }
     };
-    var url = URL.createObjectURL(new Blob([JSON.stringify(ev, null, 2)], { type: 'application/json' }));
-    download(url, 'neverending-qroom-run-' + r.rec.code + '.json');
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    saveFile(new Blob([JSON.stringify(ev, null, 2)], { type: 'application/json' }), 'neverending-qroom-run-' + r.rec.code + '.json');
   }
 
   function playCode() {
