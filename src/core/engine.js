@@ -6,7 +6,7 @@
  * the same single source of truth.
  *
  * Lab "origin" is rule-for-rule compatible with the v1.4 public verifier
- * (docs/source-v1.4/NEVERENDING_QROOM_Proof_Core.js); tests/engine.test.js
+ * (tests/fixtures/v14-proof-core.js); tests/engine.test.js
  * proves equivalence exhaustively. Lab "mirror" is the MIRROR SHIFT variant.
  *
  * Works as a browser global (window.QRoomEngine), CommonJS module, or JXA script.

@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const out = [];
 globalThis.log = (m) => out.push(m);
-vm.runInThisContext(read('docs/source-v1.4/NEVERENDING_QROOM_Proof_Core.js') + '\n;globalThis.TurnProof = TurnProof;');
+vm.runInThisContext(read('tests/fixtures/v14-proof-core.js') + '\n;globalThis.TurnProof = TurnProof;');
 vm.runInThisContext(read('src/core/engine.js'));
 const t0 = Date.now();
 vm.runInThisContext(read('tests/engine.test.js'));

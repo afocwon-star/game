@@ -1,3 +1,6 @@
+# private: plan, storyboard, draft, launch checklist — never pushed
+private/
+
 # build output (regenerate with: python3 tools/build.py)
 dist/
 # OS / editor

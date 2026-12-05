@@ -11,7 +11,7 @@ function run(argv) {
   function read(p) { return $.NSString.stringWithContentsOfFileEncodingError(root + '/' + p, $.NSUTF8StringEncoding, null).js; }
   var g = this, out = [];
   g.log = function (m) { out.push(m); };
-  (0, eval)(read('docs/source-v1.4/NEVERENDING_QROOM_Proof_Core.js') + '\n;this.TurnProof = TurnProof;');
+  (0, eval)(read('tests/fixtures/v14-proof-core.js') + '\n;this.TurnProof = TurnProof;');
   (0, eval)(read('src/core/engine.js'));
   var t0 = Date.now();
   (0, eval)(read('tests/engine.test.js'));
