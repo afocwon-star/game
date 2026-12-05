@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var E = window.QRoomEngine, I = window.QI18N, A = window.QAudio, St = window.QStore, Sc = window.QScenes, Card = window.QCard;
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var t = I.t;
   var $app = document.getElementById('app');
   var $live = document.getElementById('live');
