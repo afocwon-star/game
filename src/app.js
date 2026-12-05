@@ -139,22 +139,23 @@
   function labRules() { return E.LABS[run.ctx.lab] || E.LABS.origin; }
   function hintLimit() { return E.TIERS[run.ctx.tier].hints; }
   function trail() {
-    var p = E.start(), rooms = [];
-    run.actions.forEach(function (v) { rooms.push(parseInt(p.step, 10)); p = E.step(p, v, run.ctx); });
-    return { visited: rooms, p: p };
+    var p = E.start(), rooms = [], steps = [];
+    run.actions.forEach(function (v) { rooms.push(parseInt(p.step, 10)); if (!p.past) steps.push(p.step); p = E.step(p, v, run.ctx); });
+    return { visited: rooms, steps: steps, p: p };
   }
   function buildLog() {
     var p = E.start(), out = [];
     run.actions.forEach(function (v) {
-      var st = p.step, past = p.past, n = E.step(p, v, run.ctx), room = parseInt(st, 10), kind = '', text;
+      var st = p.step, past = p.past, n = E.step(p, v, run.ctx), room = parseInt(st, 10), no = Sc.stepNo(st), kind = '', text;
       if (past) { text = (n.s.repaired ? t('ev_repaired') : t('ev_unchanged')) + ' · ' + I.opt(st, v); kind = 'time'; }
       else if (st === '1') text = t('ev_pair', { v: I.opt(st, v) });
       else if (st === '2') { text = t('ev_measureA', { v: n.s.a }) + ' (' + v + ')'; kind = 'measure'; }
       else if (st === '8') { text = t('ev_measureB', { v: n.s.b }) + ' (' + v + ')'; kind = 'measure'; }
       else if (st === '6t' && v !== 'stay') { text = t('ev_slip', { room: v === 'past3' ? 3 : 4 }); kind = 'time'; }
+      else if (st === '6t' || st === '7w') text = I.room(st, 't', run.ctx.lab) + ' · ' + I.opt(st, v);
       else if (st === '7w' && v === 'jump') { text = n.error ? t('ev_warp_fail') : t('ev_warp', { v: n.s.b }); kind = 'warp'; }
       else text = t('ev_set', { room: room, v: I.opt(st, v) });
-      out.push({ room: room, text: text, kind: kind });
+      out.push({ room: room, no: no, text: text, kind: kind });
       p = n;
     });
     return out;
@@ -374,7 +375,7 @@
     out += '<div><p class="label">' + h(t('lab')) + '</p><div class="seg">' + E.LAB_IDS.map(function (id) {
       var open = !!S.progress.labs[id];
       return '<button class="opt-card" data-act="lab" data-v="' + id + '" aria-pressed="' + (home.lab === id) + '"' + (open ? '' : ' aria-disabled="true"') + '><b>' + (open ? '' : icon('lock') + ' ') + h(labName(id)) + '</b><small>' + h(open ? t('lab_' + id + '_d') : t('lab_locked')) + '</small></button>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' + (home.lab === 'mirror' ? '<p class="callout t mirror-rules" style="margin:10px 0 0">' + h(t('lab_mirror_rules')) + '</p>' : '') + '</div>';
     out += '<div><p class="label">' + h(t('mode')) + '</p><div class="seg">' + ['standard', 'daily'].map(function (m) {
       return '<button class="opt-card" data-act="mode" data-v="' + m + '" aria-pressed="' + (home.mode === m) + '"><b>' + h(t('mode_' + m)) + '</b><small>' + h(t('mode_' + m + '_d')) + (m === 'daily' ? ' · ' + utcDay() : '') + '</small></button>';
     }).join('') + '</div></div>';
@@ -432,13 +433,14 @@
     var left = hintLimit() - run.hintsUsed;
     var assist = ctx.tier <= 1;
     var hud = '<div class="hud"><button class="btn icon-btn ghost" data-act="pause" aria-label="' + h(t('menu')) + '">' + icon('menu') + '</button>' +
-      '<div class="hud-title"><div class="hud-room">' + h(t('room')) + ' ' + (room < 10 ? '0' : '') + room + ' <span>/ 10</span></div>' +
+      '<div class="hud-title"><div class="hud-room">' + h(t('room')) + ' ' + Sc.stepNo(st) + ' <span>/ 10</span></div>' +
       '<div class="hud-meta">' + h(labName(ctx.lab) + ' · ' + tierName(ctx.tier) + ' · ' + t('attempt_n', { n: run.attempt }) + ' · ' + t('actions_n', { n: run.actions.length })) + '</div></div>' +
       '<button class="btn icon-btn ghost hint-btn" data-act="hint" data-left="' + left + '" aria-label="' + h(hintLimit() ? t('hint_left', { n: left }) : t('hint_none')) + '"' + (hintLimit() ? '' : ' disabled') + '>' + icon('hint') + '<span style="font-size:.85em">' + (hintLimit() ? left : '—') + '</span></button>' +
       '<button class="btn icon-btn ghost" data-act="map" aria-label="' + h(t('map')) + '">' + icon('map') + '</button></div>';
-    var rail = '<div class="rail" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
-      var cls = n === room ? (p.past ? 'past' : 'now') : (p.s.warp && n === 8) ? 'skip' : visited.indexOf(n) >= 0 ? 'done' : '';
-      return '<i class="' + cls + '"></i>';
+    var rail = '<div class="rail" aria-hidden="true">' + E.STEP_ORDER.map(function (s) {
+      var cls = s === st ? (p.past ? 'past' : 'now') : (p.s.warp && s === '8') ? 'skip' : tr.steps.indexOf(s) >= 0 ? 'done' : '';
+      if (s === '6t' || s === '7w') cls += ' sub';
+      return '<i class="' + cls + '" data-s="' + Sc.stepNo(s) + '"></i>';
     }).join('') + '</div>';
 
     var chips = '<span class="chip" style="--tc:' + TIER_COLORS[ctx.tier] + '">' + gem(ctx.tier).replace('class="gem"', 'class="gem" style="width:14px;height:14px"') + h(tierName(ctx.tier)) + '</span>' +
@@ -466,12 +468,13 @@
     return '<main class="play">' + hud + rail + stage + side + '</main>';
   }
   function mapSvg(cause) {
-    var tr = trail(), p = tr.p, room = parseInt(p.step, 10);
-    return Sc.causalMap({ title: t('map_title'), current: p.done || p.error ? 0 : room, visited: tr.visited, skipped: p.s.warp ? [8] : [], values: mapValues(p.s), cause: cause || 0 });
+    var tr = trail(), p = tr.p, st = p.step, room = parseInt(st, 10), live = !(p.done || p.error);
+    var subState = function (s) { return live && st === s && !p.past ? 'cur' : tr.steps.indexOf(s) >= 0 ? 'vis' : ''; };
+    return Sc.causalMap({ title: t('map_title'), current: live && st !== '6t' && st !== '7w' ? room : 0, visited: tr.visited, skipped: p.s.warp ? [8] : [], values: mapValues(p.s), cause: cause || 0, sub: { T: subState('6t'), W: subState('7w') } });
   }
   function logHtml(logs) {
     if (!logs.length) return '<p class="fine">' + h(t('log_empty')) + '</p>';
-    return '<ol class="log">' + logs.map(function (l) { return '<li class="k-' + l.kind + '"><b>' + (l.room < 10 ? '0' : '') + l.room + '</b><span>' + h(l.text) + '</span></li>'; }).join('') + '</ol>';
+    return '<ol class="log">' + logs.map(function (l) { return '<li class="k-' + l.kind + '"><b>' + l.no + '</b><span>' + h(l.text) + '</span></li>'; }).join('') + '</ol>';
   }
 
   function updatePlay(focusDock) {
@@ -517,7 +520,7 @@
     } else {
       var tier = ctx.tier, cause = r.cause;
       var causeBox = tier <= 2 ?
-        '<div class="cause-box"><div class="cause-no">' + (cause < 10 ? '0' : '') + cause + '</div><div><small class="muted">' + h(t('fail_cause')) + '</small><div style="font-weight:800;font-size:1.1em">' + h(I.room(String(cause), 't', ctx.lab)) + '</div><div class="fine" style="margin-top:4px">' + h(tier <= 1 ? I.room(String(cause), 'h', ctx.lab) : t('fail_review')) + '</div></div></div>' :
+        '<div class="cause-box"><div class="cause-no">' + (cause < 10 ? '0' : '') + cause + '</div><div><small class="muted">' + h(t('fail_cause')) + '</small><div style="font-weight:800;font-size:1.1em">' + h(I.room(String(cause), 't', ctx.lab)) + '</div><div class="fine" style="margin-top:4px">' + h(tier <= 1 ? I.room(String(cause), 'h', ctx.lab) : t('fail_review')) + '</div>' + (cause === 3 && r.actions.indexOf('past3') >= 0 ? '<div class="fine" style="margin-top:6px;color:#FFE7C2">' + h(t('cause_past3')) + '</div>' : '') + '</div></div>' :
         '<div class="cause-box"><div class="cause-no">?</div><div><small class="muted">' + h(t('fail_category')) + '</small><div style="font-weight:800;font-size:1.1em">' + h(t('cat_' + E.causeCategory(cause))) + '</div><div class="fine" style="margin-top:4px">' + h(t('fail_review')) + '</div></div></div>';
       out += '<main class="result"><section class="panel result-hero fail"><div class="row" style="justify-content:center"><span class="chip">' + h(tierName(tier)) + '</span><span class="chip">' + h(labName(ctx.lab)) + '</span><span class="chip">' + h(t('attempt_n', { n: r.attempt })) + '</span></div>' +
         '<h1 tabindex="-1" id="resulttitle">' + h(t('fail_title')) + '</h1><p class="muted" style="margin:0">' + h(t('fail_sub')) + '</p>' + causeBox + '</section>';
@@ -856,7 +859,7 @@
       else if (k === 'Escape') act('pause');
     } else if (view === 'result' && result) {
       if ((k === 'r' || k === 'R') && !result.ok) retrySame();
-      else if ((k === 'n' || k === 'N') && result.ok) act('newrun');
+      else if (k === 'n' || k === 'N') act('newrun');
       else if (k === 'Escape') act('home');
     }
   });
@@ -894,6 +897,9 @@
       }
     }
   }
-  window.QROOM_DEBUG = { engine: E, get run() { return run; }, get state() { return S; } };
+  // Debug handle only for local development or an explicit ?debug=1; never on the public build by default.
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]debug=1/.test(location.search)) {
+    window.QROOM_DEBUG = { engine: E, get run() { return run; }, get state() { return S; } };
+  }
   boot();
 })();

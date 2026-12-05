@@ -106,7 +106,7 @@
       ['기록', '측정한 숫자와 선택은 지도·기록에 남습니다. 9번 금고에서 필요합니다.'],
       ['재도전', '틀리면 1번 방으로. 같은 문제로 바로 다시 도전하고, 원인 방을 확인하세요.']
     ],
-    keys_help: '키보드: 1–4 선택 · Enter 확정 · H 힌트 · M 지도 · Esc 메뉴',
+    keys_help: '키보드: 1–4 선택 · Enter 확정 · H 힌트 · M 지도 · Esc 메뉴 · 결과 화면에서 R 다시 도전 · N 새 도전', lab_mirror_rules: '미러 규칙 · 출구는 같은 두 숫자 · X 측정만 인정 · 0°는 R, 180°는 L · 거울은 같은 쪽', cause_past3: '3번 방의 빛 방향을 고친 뒤 5번 방 문과 어긋났습니다. 다음에는 빛 방향을 이미 고른 문에 맞추거나 현재를 유지하세요.',
 
     about_title: '정보', version: '버전 {v} · 규칙 {r}',
     privacy: '이 게임은 오프라인에서 동작하며 개인정보를 수집하거나 서버로 전송하지 않습니다. 기록과 설정은 이 기기의 브라우저 저장소에만 저장됩니다.',
@@ -129,7 +129,7 @@
     '3': { t: '빛의 방향', c: '빛의 방향을 고르세요. 같은 방향(0°)은 왼쪽 L, 반대 방향(180°)은 오른쪽 R 문에 전력을 모읍니다.', h: '고른 방향을 기억하세요. 5번 방의 문과 맞춰야 합니다.' },
     '4': { t: '감시실', c: '감시 장치가 빛이 어느 길로 갔는지 기록하면 간섭 무늬가 사라지고 전력이 흩어집니다.', h: '감시 장치를 끄세요.' },
     '5': { t: '간섭의 문', c: '전력이 모이는 문을 고르세요. 0°는 L, 180°는 R. 감시 장치가 켜져 있으면 전력이 불안정합니다.', h: '3번 방의 빛 방향과 4번 방의 감시 장치를 떠올려 보세요.' },
-    '6t': { t: '시간 균열', c: '과거를 단 한 번 고칠 수 있습니다. 3번 또는 4번 방으로 돌아가거나 현재를 유지하세요. 5번 방에서 고른 문은 그대로입니다.', h: '실수가 없었다면 현재 유지. 감시 장치나 빛 방향이 틀렸다면 그 방으로 가세요.' },
+    '6t': { t: '시간 균열', c: '과거를 단 한 번 고칠 수 있습니다. 3번 또는 4번 방으로 돌아가거나 현재를 유지하세요. 5번 방에서 고른 문은 바꿀 수 없으니, 3번 방의 빛 방향을 고친다면 그 문에 맞춰야 합니다.', h: '실수가 없었다면 현재 유지. 감시를 켰다면 4번 방으로. 5번 방 문이 빛 방향과 어긋났을 때만 3번 방에서 빛 방향을 그 문에 맞추세요.' },
     '6': { t: '터널링 장벽', c: '게임 속 통과 기준은 20%입니다. 얇은 벽은 35%, 두꺼운 벽은 3%가 통과합니다.', h: '얇은 벽이 기준을 넘습니다.' },
     '7': { t: '거울 회로', c: '전력선을 거울로 반대편에 이어야 합니다. L 전력은 R 거울, R 전력은 L 거울.', h: '5번 방에서 고른 문의 반대쪽 거울입니다.' },
     '7w': { t: '공간 워프', c: '전력·장벽·거울이 모두 맞으면 워프로 8번 방을 원격 측정하고 9번 방으로 건너뜁니다. 확실하지 않다면 걸어가세요.', h: '모든 장치가 맞다고 확신할 때만 워프하세요.' },
@@ -243,7 +243,7 @@
       ['Record', 'Measured digits and choices go to the map & log. The Room 9 vault needs them.'],
       ['Retry', 'Wrong? Back to Room 1. Retry the same puzzle instantly and check the cause room.']
     ],
-    keys_help: 'Keyboard: 1–4 pick · Enter confirm · H hint · M map · Esc menu',
+    keys_help: 'Keyboard: 1–4 pick · Enter confirm · H hint · M map · Esc menu · on the result screen R retry · N new run', lab_mirror_rules: 'Mirror rules · exit wants two equal digits · only X measurements count · 0° → R, 180° → L · mirror on the same side', cause_past3: 'After fixing the light in Room 3 it no longer matched the Room 5 door. Next time turn the light to match the door you chose, or stay in the present.',
 
     about_title: 'About', version: 'Version {v} · rules {r}',
     privacy: 'This game works offline. It collects no personal data and sends nothing to any server. Records and settings stay in this browser on this device.',
@@ -265,7 +265,7 @@
     '3': { t: 'Direction of light', c: 'Set the light. Same direction (0°) powers the left door L; opposite (180°) powers the right door R.', h: 'Remember your choice. Room 5’s door must match it.' },
     '4': { t: 'Watch room', c: 'If the watcher records which path the light took, the interference fades and the power scatters.', h: 'Switch the watcher off.' },
     '5': { t: 'Interference gate', c: 'Pick the powered door. 0° → L, 180° → R. If the watcher is on, power is unstable.', h: 'Recall Room 3’s light and Room 4’s watcher.' },
-    '6t': { t: 'Time fracture', c: 'You may fix the past exactly once: return to Room 3 or 4, or stay. The door chosen in Room 5 stays as it is.', h: 'No mistakes? Stay. Wrong watcher or light? Go back to that room.' },
+    '6t': { t: 'Time fracture', c: 'You may fix the past exactly once: return to Room 3 or 4, or stay. The door you chose in Room 5 cannot change, so if you fix the light in Room 3 it must match that door.', h: 'No mistakes? Stay. Watcher left on? Go to Room 4. Only if the Room 5 door does not match the light, go to Room 3 and turn the light to match the door.' },
     '6': { t: 'Tunnelling barrier', c: 'The game’s pass threshold is 20%. A thin wall lets 35% through; a thick wall 3%.', h: 'The thin wall clears the threshold.' },
     '7': { t: 'Mirror circuit', c: 'Route the power line to the opposite side. L power needs mirror R; R power needs mirror L.', h: 'The mirror opposite to Room 5’s door.' },
     '7w': { t: 'Space warp', c: 'If power, barrier and mirror are all right, warp measures Room 8 remotely and lands in Room 9. Unsure? Walk.', h: 'Warp only when you are sure every device is right.' },
@@ -379,7 +379,7 @@
       ['記録', '測定した数字と選択はマップと記録に残ります。部屋9の金庫で必要です。'],
       ['再挑戦', '間違えたら部屋1へ。同じ問題にすぐ再挑戦し、原因の部屋を確認しよう。']
     ],
-    keys_help: 'キーボード：1–4 選択・Enter 決定・H ヒント・M マップ・Esc メニュー',
+    keys_help: 'キーボード：1–4 選択・Enter 決定・H ヒント・M マップ・Esc メニュー・結果画面で R 再挑戦・N 新しい挑戦', lab_mirror_rules: 'ミラー規則・出口は同じ数字2つ・X測定のみ有効・0°はR、180°はL・鏡は同じ側', cause_past3: '部屋3の光の向きを直したあと、部屋5の扉と合わなくなりました。次は光の向きを選んだ扉に合わせるか、現在のままにしてください。',
 
     about_title: '情報', version: 'バージョン {v}・ルール {r}',
     privacy: 'このゲームはオフラインで動作し、個人情報を収集・送信しません。記録と設定はこの端末のブラウザにのみ保存されます。',
@@ -401,7 +401,7 @@
     '3': { t: '光の向き', c: '光の向きを選ぼう。同じ向き(0°)は左の扉L、反対向き(180°)は右の扉Rに電力を集めます。', h: '選んだ向きを覚えておこう。部屋5の扉と合わせます。' },
     '4': { t: '監視室', c: '監視装置が光の通り道を記録すると、干渉が消えて電力が散らばります。', h: '監視装置を切ろう。' },
     '5': { t: '干渉の扉', c: '電力が集まる扉を選ぼう。0°はL、180°はR。監視装置がオンなら電力は不安定です。', h: '部屋3の光の向きと部屋4の監視装置を思い出そう。' },
-    '6t': { t: '時間の裂け目', c: '過去を一度だけ直せます。部屋3か4に戻るか、現在のままに。部屋5で選んだ扉はそのままです。', h: 'ミスがなければ現在のまま。監視装置か光の向きを間違えたらその部屋へ。' },
+    '6t': { t: '時間の裂け目', c: '過去を一度だけ直せます。部屋3か4に戻るか、現在のままに。部屋5で選んだ扉は変えられないので、部屋3の光の向きを直すならその扉に合わせてください。', h: 'ミスがなければ現在のまま。監視をオンにしたなら部屋4へ。部屋5の扉が光の向きと合わないときだけ、部屋3で光をその扉に合わせます。' },
     '6': { t: 'トンネル障壁', c: 'ゲーム内の通過基準は20%。薄い壁は35%、厚い壁は3%が通り抜けます。', h: '薄い壁が基準を超えます。' },
     '7': { t: '鏡の回路', c: '電力線を鏡で反対側につなごう。L電力は鏡R、R電力は鏡L。', h: '部屋5で選んだ扉の反対側の鏡です。' },
     '7w': { t: '空間ワープ', c: '電力・障壁・鏡がすべて正しければ、ワープで部屋8を遠隔測定し部屋9へ。不安なら歩こう。', h: 'すべての装置が正しいと確信したときだけワープ。' },
@@ -515,7 +515,7 @@
       ['记录', '测得的数字和选择都会留在地图和记录里，第9号房的保险库需要它们。'],
       ['再挑战', '答错就回到第1号房。立即挑战同一题，并查看原因房间。']
     ],
-    keys_help: '键盘：1–4 选择 · Enter 确认 · H 提示 · M 地图 · Esc 菜单',
+    keys_help: '键盘：1–4 选择 · Enter 确认 · H 提示 · M 地图 · Esc 菜单 · 结果画面中 R 再次挑战 · N 新挑战', lab_mirror_rules: '镜像规则 · 出口需要两个相同数字 · 只认X测量 · 0°对应R，180°对应L · 镜子在同一侧', cause_past3: '修改第3号房的光的方向后，它与第5号房的门不再一致。下次请让光的方向对准已选的门，或保持现在。',
 
     about_title: '关于', version: '版本 {v} · 规则 {r}',
     privacy: '本游戏可离线运行，不收集也不向任何服务器发送个人信息。记录和设置只保存在本机浏览器中。',
@@ -537,7 +537,7 @@
     '3': { t: '光的方向', c: '选择光的方向。同向(0°)把能量汇聚到左门L，反向(180°)汇聚到右门R。', h: '记住你的选择，第5号房的门要与之对应。' },
     '4': { t: '监视室', c: '如果监视装置记录了光走哪条路，干涉就会消失，能量随之分散。', h: '关闭监视装置。' },
     '5': { t: '干涉之门', c: '选择能量汇聚的门。0°对应L，180°对应R。监视装置开着时能量不稳定。', h: '回想第3号房的光和第4号房的监视装置。' },
-    '6t': { t: '时间裂缝', c: '你只能修改一次过去：回到第3或第4号房，或保持现在。第5号房选的门保持不变。', h: '没有失误就保持现在。监视装置或光的方向错了就回到那个房间。' },
+    '6t': { t: '时间裂缝', c: '你只能修改一次过去：回到第3或第4号房，或保持现在。第5号房选的门无法更改，所以如果修改第3号房的光的方向，必须与那扇门一致。', h: '没有失误就保持现在。开着监视装置就去第4号房。只有当第5号房的门与光的方向不一致时，才去第3号房把光的方向对准那扇门。' },
     '6': { t: '隧穿屏障', c: '游戏中的通过标准是20%。薄墙通过35%，厚墙只有3%。', h: '薄墙超过了标准。' },
     '7': { t: '镜子回路', c: '用镜子把能量线接到另一侧。L能量对应镜子R，R能量对应镜子L。', h: '与第5号房所选门相反一侧的镜子。' },
     '7w': { t: '空间跃迁', c: '如果能量、屏障和镜子都正确，跃迁会远程测量第8号房并直达第9号房。不确定就步行。', h: '只有确信所有装置都正确时才跃迁。' },

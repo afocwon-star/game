@@ -55,8 +55,13 @@
     '<pattern id="q-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2A3B5C" stroke-width=".7"/></pattern>' +
     '</defs>';
 
-  function shell(room, flat, past) {
-    var no = (room < 10 ? '0' : '') + room;
+  /** Display label for a decision step: 01–10, plus 6T (time fracture) and 7W (warp) inside rooms 6 and 7. */
+  function stepNo(step) {
+    if (step === '6t') return '6T';
+    if (step === '7w') return '7W';
+    var n = parseInt(step, 10); return (n < 10 ? '0' : '') + n;
+  }
+  function shell(no, flat, past) {
     if (flat) {
       return '<rect width="' + W + '" height="' + H + '" fill="#0C1425"/><rect width="' + W + '" height="' + H + '" fill="url(#q-grid)"/>' +
         txt(16, 28, 'R' + no, { size: 14, anchor: 'start', fill: past ? C.t : C.dim, weight: 800 });
@@ -310,11 +315,10 @@
    * o: { step, state, pick, ctx, lab (rule table), assist, past, flat, predicted, lit[], label(v) }
    */
   function render(o) {
-    var room = parseInt(o.step, 10);
     var body = (ROOMS[o.step] || r10)(o);
     var cls = 'scene-svg' + (o.past ? ' is-past' : '') + (o.flat ? ' is-flat' : '');
     return '<svg class="' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">' +
-      DEFS + shell(room, o.flat, o.past) + '<g class="devices">' + body + '</g>' +
+      DEFS + shell(stepNo(o.step), o.flat, o.past) + '<g class="devices">' + body + '</g>' +
       (o.past ? '<rect width="' + W + '" height="' + H + '" fill="#BCA7FF" opacity=".07" pointer-events="none"/>' : '') + '</svg>';
   }
 
@@ -338,8 +342,15 @@
         txt(p[0], p[1] + 5, String(n), { size: 13, weight: 800, fill: cur ? C.d : vis ? C.q : C.dim });
       if (o.values[n]) g += txt(p[0], p[1] + (n <= 5 ? 34 : -26), o.values[n], { size: 10, weight: 700, fill: C.d });
     }
+    // 6T / 7W decision stages ride on rooms 6 and 7 as small badges
+    [['T', 6, (o.sub || {}).T], ['W', 7, (o.sub || {}).W]].forEach(function (b) {
+      var p = pos[b[1]], x = p[0] + 15, y = p[1] + 14, state = b[2];
+      var col = state === 'cur' ? C.d : state === 'vis' ? (b[0] === 'T' ? C.t : C.q) : C.line;
+      g += '<circle cx="' + x + '" cy="' + y + '" r="8.5" fill="#0E172B" stroke="' + col + '" stroke-width="' + (state === 'cur' ? 2.4 : 1.6) + '"/>' +
+        txt(x, y + 3.5, b[0], { size: 9, weight: 800, fill: state ? col : C.dim });
+    });
     return g + '</svg>';
   }
 
-  root.QScenes = { render: render, causalMap: causalMap, COLORS: C };
+  root.QScenes = { render: render, causalMap: causalMap, stepNo: stepNo, COLORS: C };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
