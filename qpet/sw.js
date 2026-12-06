@@ -1,5 +1,5 @@
 /* QUANTUM PET RESCUE — offline app shell. tools/build.py stamps VERSION on every release. */
-var VERSION = 'qpet-1.0.0';
+var VERSION = 'qpet-1.0.1';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'src/styles.css',
   'src/data.js', 'src/puzzle.js', 'src/shooter.js', 'src/game.js', 'src/store.js', 'src/i18n.js', 'src/art.js', 'src/audio.js', 'src/app.js',

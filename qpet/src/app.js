@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var D = root.QP_DATA, P = root.QP_PUZZLE, SH = root.QP_SHOOT, G = root.QP_GAME, ST = root.QP_STORE, I = root.QP_I18N, ART = root.QP_ART, AU = root.QP_AUDIO;
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var t = I.t, tx = I.tx;
   var doc = root.document, $app = doc.getElementById('app'), $modal = doc.getElementById('modal-root'), $toast = doc.getElementById('toast'), $sr = doc.getElementById('sr');
   var DEV = /[?&]dev=1/.test(root.location.search);
@@ -19,7 +19,8 @@
   function persist() { ST.save(); }
   function toast(msg, ms) { $toast.textContent = msg; $toast.classList.add('show'); clearTimeout(toast.tm); toast.tm = setTimeout(function () { $toast.classList.remove('show'); }, ms || 2200); }
   function say(msg) { $sr.textContent = ''; setTimeout(function () { $sr.textContent = msg; }, 30); }
-  function vibe(ms) { if (save.settings.vibrate && root.navigator.vibrate) try { root.navigator.vibrate(ms); } catch (e) { } }
+  var coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
+  function vibe(ms) { var ua = root.navigator.userActivation; if (save.settings.vibrate && root.navigator.vibrate && (!ua || ua.hasBeenActive)) try { root.navigator.vibrate(ms); } catch (e) { } }
   function stars(n, of) { var s = ''; for (var i = 0; i < (of || 3); i++) s += '<span class="st' + (i < n ? ' on' : '') + '">★</span>'; return s; }
   function petImg(id, size, cls) { return '<img class="' + (cls || 'pet') + '" src="' + ART.petURL(id, size || 160, { body: true }) + '" alt="' + h(tx(hero(id).name)) + '">'; }
   function petFace(id, size) { return '<img class="face" src="' + ART.petURL(id, size || 96) + '" alt="">'; }
@@ -44,7 +45,7 @@
 
   /* ---------- the background canvas (title, map, menus) ---------- */
   var $bg = doc.getElementById('bg'), bgx = $bg.getContext('2d'), bgHue = 268;
-  function sizeBg() { var dpr = Math.min(2, root.devicePixelRatio || 1); $bg.width = root.innerWidth * dpr; $bg.height = root.innerHeight * dpr; bgx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function sizeBg() { var dpr = Math.min(coarse ? 1.5 : 2, root.devicePixelRatio || 1); $bg.width = root.innerWidth * dpr; $bg.height = root.innerHeight * dpr; bgx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function drawBg(time) { ART.background(bgx, root.innerWidth, root.innerHeight, bgHue, time, 10, rm()); }
   function idleLoop() {
     stopLoop();
@@ -57,7 +58,15 @@
     A.screen = name; closeModal();
     $app.className = 'app ' + (cls || '');
     $app.innerHTML = html;
-    var first = $app.querySelector('[autofocus]'); if (first) first.focus();
+    var first = $app.querySelector('[autofocus]'); if (first && !coarse) first.focus();
+    $app.querySelectorAll('.scroll, .howto').forEach(fades);
+  }
+  /* soft fade at the top / bottom edge of a scroll area while there is more to see */
+  function fades(el) {
+    if (!el || !el.classList) return;
+    var more = el.scrollHeight - el.clientHeight > 2;
+    el.classList.toggle('fade-t', more && el.scrollTop > 4);
+    el.classList.toggle('fade-b', more && el.scrollTop + el.clientHeight < el.scrollHeight - 4);
   }
 
   function renderTitle() {
@@ -115,11 +124,11 @@
         (open ? '' : '<span class="lock">🔒</span>') + '</button>';
     }).join('');
     show('map', '<div class="screen map"><header class="topbar"><button class="icon" data-act="title" aria-label="' + h(t('back')) + '">‹</button><h2>' + h(t('mapTitle')) + '</h2><span class="coins">🪙 ' + save.wallet.coins + '</span></header>' +
-      '<div class="diffs" role="group" aria-label="' + h(t('diff')) + '">' + diffs + '</div>' +
+      '<div class="scroll mapscroll"><div class="diffs" role="group" aria-label="' + h(t('diff')) + '">' + diffs + '</div>' +
       '<div class="tally"><span>' + h(t('tabResearchers')) + ' <b>' + pr.researchers.length + '/8</b></span><span>' + h(t('tabCritters')) + ' <b>' + pr.critters.length + '/20</b></span><span>' + h(t('tabCores')) + ' <b>' + pr.cores.length + '/10</b></span></div>' +
-      '<div class="stages">' + cards + '</div>' +
+      '<div class="stages">' + cards + '</div></div>' +
       '<nav class="dock"><button class="btn" data-act="codex">' + h(t('codex')) + '</button><button class="btn" data-act="ach">' + h(t('achievements')) + '</button><button class="btn" data-act="howtoMap">' + h(t('howto')) + '</button><button class="btn" data-act="settings">' + h(t('settings')) + '</button></nav></div>', 'menu');
-    var list = $app.querySelector('.stages'); if (list) list.scrollTop = A.mapScroll || 0;
+    var list = $app.querySelector('.mapscroll'); if (list) { list.scrollTop = A.mapScroll || 0; fades(list); }
   }
 
   /* ---------- team & briefing ---------- */
@@ -220,14 +229,14 @@
   }
   function settled() { var pz = A.pz, b = pz.round.board; for (var i = 0; i < b.cells.length; i++) { var d = pz.disp[b.cells[i].id]; if (d && Math.abs(d.y - Math.floor(i / b.cols) * pz.cs) > 0.5) return false; } return true; }
   function pzDown(ev) {
-    var pz = A.pz; if (!pz || pz.ended || pz.paused || !settled() || pz.round.movesLeft <= 0) return;
+    var pz = A.pz; if (!pz || pz.drag || pz.ended || pz.paused || !settled() || pz.round.movesLeft <= 0) return; // one finger draws a chain; others are ignored
     AU.unlock();
     var i = cellAt(ev, true); if (i < 0 || !P.mask(pz.round.board, pz.round.board.cells[i])) return;
     ev.preventDefault(); try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) { }
-    pz.path = [i]; pz.drag = true; pz.idle = 0; pz.showHint = null; sfx('tick', 0);
+    pz.path = [i]; pz.drag = true; pz.pid = ev.pointerId; pz.idle = 0; pz.showHint = null; sfx('tick', 0);
   }
   function pzMove(ev) {
-    var pz = A.pz; if (!pz || !pz.drag) return;
+    var pz = A.pz; if (!pz || !pz.drag || ev.pointerId !== pz.pid) return;
     var i = cellAt(ev, false); if (i < 0) return;
     extendTo(i);
   }
@@ -237,8 +246,8 @@
     if (p.length >= 2 && p[p.length - 2] === i) { p.pop(); sfx('tick', p.length - 1); return; }
     if (P.canExtend(b, p, i)) { p.push(i); sfx('tick', p.length - 1); vibe(6); }
   }
-  function pzUp() { var pz = A.pz; if (!pz || !pz.drag) return; pz.drag = false; commit(); }
-  function pzCancel() { var pz = A.pz; if (!pz) return; pz.drag = false; pz.path = []; }
+  function pzUp(ev) { var pz = A.pz; if (!pz || !pz.drag || (ev && ev.pointerId !== pz.pid)) return; pz.drag = false; commit(); }
+  function pzCancel(ev) { var pz = A.pz; if (!pz || (ev && pz.drag && ev.pointerId !== pz.pid)) return; pz.drag = false; pz.path = []; }
   function commit() {
     var pz = A.pz, p = pz.path; pz.path = [];
     if (p.length < 3) { if (p.length > 1) sfx('bad'); return; }
@@ -429,16 +438,16 @@
     cv.width = Math.round(SH.W * sc * dpr); cv.height = Math.round(SH.H * sc * dpr);
   }
   function btDown(ev) {
-    var bt = A.bt; if (!bt || bt.paused) return; AU.unlock();
+    var bt = A.bt; if (!bt || bt.paused || bt.drag) return; AU.unlock(); // the first finger steers; a second one (e.g. a thumb on a skill) does not
     ev.preventDefault(); try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) { }
-    bt.drag = { sx: ev.clientX, sy: ev.clientY, px: bt.s.player.x, py: bt.s.player.y };
+    bt.drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, px: bt.s.player.x, py: bt.s.player.y };
   }
   function btMove(ev) {
-    var bt = A.bt; if (!bt || !bt.drag) return;
+    var bt = A.bt; if (!bt || !bt.drag || ev.pointerId !== bt.drag.id) return;
     bt.drag.tx = bt.drag.px + (ev.clientX - bt.drag.sx) / bt.sc * 1.15;
     bt.drag.ty = bt.drag.py + (ev.clientY - bt.drag.sy) / bt.sc * 1.15;
   }
-  function btUp() { if (A.bt) A.bt.drag = null; }
+  function btUp(ev) { if (A.bt && A.bt.drag && (!ev || ev.pointerId === A.bt.drag.id)) A.bt.drag = null; }
   function input() {
     var bt = A.bt, k = bt.keys, o = {};
     var dx = (k.ArrowRight || k.d || k.D ? 1 : 0) - (k.ArrowLeft || k.a || k.A ? 1 : 0), dy = (k.ArrowDown || k.s || k.S ? 1 : 0) - (k.ArrowUp || k.w || k.W ? 1 : 0);
@@ -650,7 +659,7 @@
       '<label>' + h(t('vibrate')) + '</label>' + seg('vibrate', [[true, t('on')], [false, t('off')]]) +
       '<label>' + h(t('reduceMotion')) + '</label>' + seg('reduceMotion', [[null, t('auto')], [true, t('on')], [false, t('off')]]) +
       '<label>' + h(t('textSize')) + '</label>' + seg('textScale', [[1, 'A'], [1.15, 'A+'], [1.3, 'A++']]) +
-      '</div><p class="small">' + h(t('keysHelp')) + '</p><p class="small">' + h(t('credits')) + ' · ' + h(t('version', { v: VERSION })) + '</p>' +
+      '</div><p class="small keyhelp">' + h(t('keysHelp')) + '</p><p class="small">' + h(t('credits')) + ' · ' + h(t('version', { v: VERSION })) + '</p>' +
       '<div class="row"><button class="btn danger" data-m="reset">' + h(t('resetSave')) + '</button><button class="btn primary" data-m="close">' + h(t('close')) + '</button></div>';
     void rmv;
   }
@@ -718,10 +727,10 @@
       case 'back': if (A.codexFrom === 'map') renderMap(); else renderTitle(); break;
       case 'tab': A.codexTab = v; renderCodex(); break;
       case 'settings': openSettings(); break;
-      case 'diff': save.diff = +v; persist(); A.mapScroll = ($app.querySelector('.stages') || {}).scrollTop || 0; renderMap(); break;
+      case 'diff': save.diff = +v; persist(); A.mapScroll = ($app.querySelector('.mapscroll') || {}).scrollTop || 0; renderMap(); break;
       case 'stage':
         if (!(G.stageOpen(save, +v) || DEV)) { toast(t('locked')); break; }
-        A.mapScroll = ($app.querySelector('.stages') || {}).scrollTop || 0; renderTeam(+v); break;
+        A.mapScroll = ($app.querySelector('.mapscroll') || {}).scrollTop || 0; renderTeam(+v); break;
       case 'leader': if (save.team.partner === v) save.team.partner = save.team.leader; save.team.leader = v; persist(); renderTeam(A.teamStage); AU.voice(v); break;
       case 'partner': if (v === save.team.leader) { toast(t('samePet')); break; } save.team.partner = v; persist(); renderTeam(A.teamStage); AU.voice(v); break;
       case 'levelUp': if (G.levelUp(save, save.team.leader)) { persist(); sfx('win'); toast(t('levelDone', { name: tx(hero(save.team.leader).name), n: G.heroLevel(save, save.team.leader) })); renderTeam(A.teamStage); } break;
@@ -771,7 +780,24 @@
   doc.addEventListener('keyup', function (e) { if (A.bt) A.bt.keys[e.key] = false; });
 
   /* ---------- lifecycle ---------- */
-  root.addEventListener('resize', function () { sizeBg(); if (A.screen === 'puzzle') layoutBoard(); if (A.screen === 'battle') layoutField(); });
+  /* resize: once per frame (mobile toolbars fire many), and a phone turned sideways pauses play */
+  var rzPending = false, sideways = root.matchMedia ? root.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)') : null;
+  function onResize() {
+    if (rzPending) return; rzPending = true;
+    root.requestAnimationFrame(function () {
+      rzPending = false; sizeBg();
+      if (A.screen === 'puzzle') layoutBoard(); if (A.screen === 'battle') layoutField();
+      $app.querySelectorAll('.scroll, .howto').forEach(fades);
+      if (sideways && sideways.matches && (A.screen === 'puzzle' || A.screen === 'battle') && $modal.className !== 'on') pause();
+    });
+  }
+  root.addEventListener('resize', onResize);
+  root.addEventListener('orientationchange', function () { setTimeout(onResize, 300); });
+  if (root.visualViewport) root.visualViewport.addEventListener('resize', onResize);
+  doc.addEventListener('scroll', function (e) { var el = e.target; if (el && el.classList && (el.classList.contains('scroll') || el.classList.contains('howto'))) fades(el); }, true);
+  /* touch: no pinch-zoom of the game UI (iOS), no long-press menus on the board, field or pictures */
+  doc.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  doc.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('canvas, img, .field, .board-wrap')) e.preventDefault(); });
   var playStart = Date.now();
   function tallyTime() { var now = Date.now(), d = Math.min(300, (now - playStart) / 1000); playStart = now; save.playedSeconds = (save.playedSeconds || 0) + d; }
   doc.addEventListener('visibilitychange', function () {
