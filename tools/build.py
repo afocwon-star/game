@@ -2,12 +2,14 @@
 """NEVERENDING QROOM release build — no dependencies beyond Python 3.8+.
 
   python3 tools/build.py            # → dist/web/ (PWA, deploy to any static host)
+                                    #   dist/web/mart/ (G05 Zero's Strange Mart, its own PWA)
                                     # → dist/qroom-single.html (one offline file, everything inlined)
 
 The version is read from src/app.js (VERSION) and stamped into sw.js so every release
 invalidates the offline cache.
 """
 import base64
+import hashlib
 import pathlib
 import re
 import shutil
@@ -21,6 +23,8 @@ SCRIPTS = ["src/core/engine.js", "src/i18n.js", "src/store.js", "src/audio.js",
            "src/scenes.js", "src/card.js", "src/app.js"]
 COPY = ["index.html", "guide.html", "manifest.webmanifest", "sw.js", "src", "assets"]
 SKIP_IN_WEB = {".DS_Store"}
+# G05 ships beside QROOM at /mart/; its tests and dev pages stay out of the site
+MART_SKIP = {".DS_Store", "tests", "_*.html"}
 
 
 def read(rel):
@@ -52,9 +56,28 @@ def build_web(v):
     sw = (WEB / "sw.js").read_text(encoding="utf-8")
     sw = re.sub(r"var VERSION = 'qroom-[^']+';", "var VERSION = 'qroom-%s';" % v, sw)
     (WEB / "sw.js").write_text(sw, encoding="utf-8")
+    build_mart()
     # GitHub Pages: don't run Jekyll over the files
     (WEB / ".nojekyll").write_text("", encoding="utf-8")
     return sum(1 for p in WEB.rglob("*") if p.is_file())
+
+
+def build_mart():
+    """Copy mart/ and stamp its service worker with a hash of its files, so any change refreshes the offline cache."""
+    src, dst = ROOT / "mart", WEB / "mart"
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*MART_SKIP))
+    h = hashlib.sha1()
+    for p in sorted(dst.rglob("*")):
+        if p.is_file() and p.name != "sw.js":
+            h.update(p.relative_to(dst).as_posix().encode())
+            h.update(p.read_bytes())
+    cv = re.search(r"CONTENT_VERSION: '([^']+)'", read("mart/src/data.js")).group(1)
+    sw = (dst / "sw.js").read_text(encoding="utf-8")
+    sw, n = re.subn(r"var VERSION = 'zmart-[^']+';", "var VERSION = 'zmart-%s-%s';" % (cv, h.hexdigest()[:8]), sw)
+    if n != 1:
+        sys.exit("VERSION not found in mart/sw.js")
+    (dst / "sw.js").write_text(sw, encoding="utf-8")
+    return cv
 
 
 def build_single(v):
@@ -91,7 +114,7 @@ def main():
     n = build_web(v)
     size = build_single(v)
     print("QROOM %s" % v)
-    print("  dist/web/               %d files (PWA)" % n)
+    print("  dist/web/               %d files (PWA, incl. mart/)" % n)
     print("  dist/qroom-single.html  %.0f KB (offline, no install)" % (size / 1024))
 
 

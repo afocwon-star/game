@@ -22,6 +22,8 @@ jobs:
           node-version: 20
       - name: Engine tests
         run: node tests/node-run.js
+      - name: Zero's Strange Mart tests
+        run: node mart/tests/node-run.js
       - name: Build
         run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@v3
