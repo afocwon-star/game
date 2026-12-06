@@ -16,6 +16,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 같은 저장소에 QROOM 캐주얼 컬렉션 게임이 함께 들어 있습니다:
 - **제로의 이상한 편의점 (G05)** — <https://afocwon-star.github.io/game/mart/> · [아래 설명](#제로의-이상한-편의점-g05)
 - **토리의 시계방 (G02)** — <https://afocwon-star.github.io/game/tori/> · [아래 설명](#토리의-시계방-g02)
+- **양자 펫 레스큐** — <https://afocwon-star.github.io/game/qpet/> · [아래 설명](#양자-펫-레스큐)
 
 ## 로컬 실행
 
@@ -23,7 +24,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
-브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>). 설치는 필요 없습니다.
+브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>). 설치는 필요 없습니다.
 로컬에서는 오프라인 캐시가 꺼져 있습니다. 확인하려면 `?sw=1` 을 붙여 여세요.
 
 ## 빌드 · 테스트
@@ -39,6 +40,7 @@ python3 tools/build.py
 tools/test.sh
 mart/tests/run.sh
 tori/tests/run.sh
+qpet/tests/run.sh
 ```
 
 엔진 테스트는 macOS JavaScriptCore로 돌아가며 Node가 필요 없습니다.
@@ -124,3 +126,29 @@ v1.4 `Proof_Core.js` 와 규칙이 하나도 빠짐없이 같은지, 모든 랩�
 | `tori/src/store.js`, `entitlement.js` | 저장 v3(백업 · 손상 보관 · 이전), 정식판 잠금 해제 |
 | `tori/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, 도형으로 그리는 그림, WebAudio 합성음, 인터페이스 문구 |
 | `tori/tests/` | 모든 수리가 풀리는지 · 고장마다 원인을 찾을 수 있는지 · 증명 확인 · 전체 플레이 · 저장 이전 (약 4천 건) |
+
+## 양자 펫 레스큐
+
+> 큐비의 양자 큐브를 건드린 연구소 마스코트 펫들이, 열 곳으로 갈라진 연구소에서 갇힌 연구원들을 구출합니다.
+> *The lab's mascot pets poked Qubi's quantum cube — now they rescue the researchers sealed across ten split places.*
+
+퍼즐 + 슈팅 하이브리드 캐주얼 게임입니다. 같은 발바닥 블록을 이어 에너지를 모으고(퍼즐), 모은 게이지로 스킬을 쓰며
+적과 보스를 쓰러뜨립니다(슈팅). NEVERENDING QROOM 세계관의 연구원 8명(루미 · 토리 · 오르비 · 제로 · 넥시 · 크로노 · 노바 · 큐비)이
+스테이지마다 큐브에 갇혀 있고, 구출하면 작은 영구 보너스를 줍니다.
+
+- **펫 4마리**: 냥이(ENFP) · 멍이(ESFJ) · 타비(INTJ) · 코코(ESTP). 둘이 한 팀이고, 조합마다 MBTI 상황 이벤트가 다릅니다.
+- **스테이지 10곳**(한 바퀴 약 2시간), 보스 3마리(5 · 9 · 10스테이지), 난이도 5단계(산책 · 장난 · 도전 · 혼돈 · 양자폭주).
+- 특수 블록: 중첩(두 색) · 관측(옆을 지우면 확정) · 얽힘(짝이 함께 사라짐). 스킬: 차지샷 · 범위샷 · 보호막.
+- 난이도별 별 3개, 스테이지 미션, 숨겨진 양자 코어, 연구소 동물 20마리 도감, 펫별 기록, 업적 12개.
+- 퍼즐과 전투는 시드 기반으로 결정론적입니다(전투는 60 Hz 고정 시뮬레이션). 그림은 캔버스로 그리고, 소리는 WebAudio 합성음입니다.
+- `?dev=1` 은 QA 모드입니다: 모든 스테이지 · 난이도가 열리고, 일시정지 메뉴에 건너뛰기 버튼이 생깁니다.
+
+| 경로 | 역할 |
+|---|---|
+| `qpet/src/data.js` | 펫 · 연구원 · 동물 · 스테이지 · 난이도 · MBTI 이벤트 · 미션 · 업적. 모든 문구 한국어 · 영어 |
+| `qpet/src/puzzle.js` | 퍼즐 보드(연결 규칙, 특수 블록, 콤보, 힌트) |
+| `qpet/src/shooter.js` | 전투 시뮬레이션(적 · 탄막 · 보스 패턴 · 스킬) |
+| `qpet/src/game.js` | 한 판의 흐름(퍼즐 → 이벤트 → 전투), 별점 · 보상 · 진행 |
+| `qpet/src/store.js` | 저장(백업 · 손상 데이터 보관) |
+| `qpet/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, 캔버스 그림, WebAudio 합성음, 인터페이스 문구 |
+| `qpet/tests/` | 규칙 · 결정론 · 퍼즐 봇 / 회피 봇 밸런스 · 보스 · 10스테이지 전체 플레이 · 저장 (CI: `node qpet/tests/node-run.js`) |

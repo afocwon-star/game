@@ -26,6 +26,8 @@ jobs:
         run: node mart/tests/node-run.js
       - name: Tori's Repair Shop tests
         run: node tori/tests/node-run.js
+      - name: Quantum Pet Rescue tests
+        run: node qpet/tests/node-run.js
       - name: Build
         run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@v3
