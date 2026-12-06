@@ -28,6 +28,8 @@ jobs:
         run: node tori/tests/node-run.js
       - name: Quantum Pet Rescue tests
         run: node qpet/tests/node-run.js
+      - name: Chrono's Butterfly Deck tests
+        run: node chrono/tests/node-run.js
       - name: Build
         run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@v3

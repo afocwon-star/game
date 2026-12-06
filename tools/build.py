@@ -5,6 +5,7 @@
                                     #   dist/web/mart/ (G05 Zero's Strange Mart, its own PWA)
                                     #   dist/web/tori/ (G02 Tori's Repair Shop, its own PWA)
                                     #   dist/web/qpet/ (Quantum Pet Rescue, its own PWA)
+                                    #   dist/web/chrono/ (G03 Chrono's Butterfly Deck, its own PWA)
                                     # → dist/qroom-single.html (one offline file, everything inlined)
                                     # → dist/itch/<game>.zip (HTML5 upload for itch.io, index.html at the root)
 
@@ -27,7 +28,7 @@ SCRIPTS = ["src/core/engine.js", "src/i18n.js", "src/store.js", "src/audio.js",
            "src/scenes.js", "src/card.js", "src/app.js"]
 COPY = ["index.html", "guide.html", "manifest.webmanifest", "sw.js", "src", "assets"]
 SKIP_IN_WEB = {".DS_Store"}
-# G05 (/mart/), G02 (/tori/) and Quantum Pet Rescue (/qpet/) ship beside QROOM; their tests and dev pages stay out of the site
+# G05 (/mart/), G02 (/tori/), Quantum Pet Rescue (/qpet/) and G03 (/chrono/) ship beside QROOM; their tests and dev pages stay out of the site
 GAME_SKIP = {".DS_Store", "tests", "_*.html"}
 
 
@@ -67,7 +68,7 @@ def build_web(v):
     return sum(1 for p in WEB.rglob("*") if p.is_file())
 
 
-GAMES = (("mart", "zmart"), ("tori", "tori"), ("qpet", "qpet"))
+GAMES = (("mart", "zmart"), ("tori", "tori"), ("qpet", "qpet"), ("chrono", "chrono"))
 
 
 def build_game(name, prefix):
@@ -143,7 +144,7 @@ def main():
     n = build_web(v)
     size = build_single(v)
     print("QROOM %s" % v)
-    print("  dist/web/               %d files (PWA, incl. mart/, tori/ and qpet/)" % n)
+    print("  dist/web/               %d files (PWA, incl. mart/, tori/, qpet/ and chrono/)" % n)
     print("  dist/qroom-single.html  %.0f KB (offline, no install)" % (size / 1024))
     for game, _ in GAMES:
         z = build_itch(game)

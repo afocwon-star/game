@@ -20,7 +20,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin === location.origin && /\/(mart|tori|qpet)\//.test(url.pathname)) return; // G05, G02 and qpet have their own service workers
+  if (url.origin === location.origin && /\/(mart|tori|qpet|chrono)\//.test(url.pathname)) return; // G05, G02, qpet and G03 have their own service workers
   if (url.origin === location.origin) {
     // cache-first for the shell; navigations fall back to index.html offline
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {

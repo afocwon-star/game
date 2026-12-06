@@ -17,6 +17,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 - **제로의 이상한 편의점 (G05)** — <https://afocwon-star.github.io/game/mart/> · [아래 설명](#제로의-이상한-편의점-g05)
 - **토리의 시계방 (G02)** — <https://afocwon-star.github.io/game/tori/> · [아래 설명](#토리의-시계방-g02)
 - **양자 펫 레스큐** — <https://afocwon-star.github.io/game/qpet/> · [아래 설명](#양자-펫-레스큐)
+- **크로노의 나비효과 카드전 (G03)** — <https://afocwon-star.github.io/game/chrono/> · [아래 설명](#크로노의-나비효과-카드전-g03)
 
 ## 로컬 실행
 
@@ -24,7 +25,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
-브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>). 설치는 필요 없습니다.
+브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>, 카드전은 <http://localhost:5173/chrono/>). 설치는 필요 없습니다.
 로컬에서는 오프라인 캐시가 꺼져 있습니다. 확인하려면 `?sw=1` 을 붙여 여세요.
 
 ## 빌드 · 테스트
@@ -41,6 +42,7 @@ tools/test.sh
 mart/tests/run.sh
 tori/tests/run.sh
 qpet/tests/run.sh
+chrono/tests/run.sh
 ```
 
 엔진 테스트는 macOS JavaScriptCore로 돌아가며 Node가 필요 없습니다.
@@ -152,3 +154,29 @@ v1.4 `Proof_Core.js` 와 규칙이 하나도 빠짐없이 같은지, 모든 랩�
 | `qpet/src/store.js` | 저장(백업 · 손상 데이터 보관) |
 | `qpet/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, 캔버스 그림, WebAudio 합성음, 인터페이스 문구 |
 | `qpet/tests/` | 규칙 · 결정론 · 퍼즐 봇 / 회피 봇 밸런스 · 보스 · 10스테이지 전체 플레이 · 저장 (CI: `node qpet/tests/node-run.js`) |
+
+## 크로노의 나비효과 카드전 (G03)
+
+> 시간 연구원 크로노가 무너지는 시간선을 따라 세 막을 건너며, 오늘 둔 카드로 내일의 전투를 바꿉니다.
+> *Chrono crosses three acts of a crumbling timeline, where the cards played today change tomorrow's fights.*
+
+턴제 덱빌딩 로그라이크입니다. 카드를 지금 쓰거나 **타임라인**에 예약해 1~3턴 뒤에 터뜨립니다.
+같은 턴에 겹친 예약은 공명하고, 넘치면 균열이 생기며, 한 판에 한 번 **되감기**로 직전 턴을 되돌릴 수 있습니다.
+
+- 카드 120장(1막 40 · 2막 40 · 3막 40), 적 24종, 유물 40개, 이벤트 30개. 3막, 막마다 보스, 마지막 보스는 페이즈가 있습니다.
+- 지도는 갈림길 두 개 중 하나를 고르는 방식입니다(전투 · 엘리트 · 이벤트 · 상점 · 휴식).
+- 난이도 4단계(표준 · 도전 · 극한 · 무결점), 시드 지정, 끝없는 모드, 업적, 카드 · 적 · 유물 · 이벤트 도감.
+- 전투 엔진은 정수 계산과 상태 안 시드로 결정론적입니다. 상태가 JSON 하나라 되감기는 스냅샷을 되돌리는 것입니다.
+- 무료 체험(`?edition=demo`)은 튜토리얼과 1막까지이고, 1막 보스 뒤에 안내 화면이 나옵니다. 웹 빌드는 정식판입니다.
+- 그림은 SVG로 그리고, 소리는 WebAudio 합성음입니다. 한국어 · 영어 · 일본어 · 중국어.
+
+| 경로 | 역할 |
+|---|---|
+| `chrono/src/cards.js` | 카드 120장. 카드 문구는 효과에서 만들어져 쓰인 대로 동작합니다 |
+| `chrono/src/content.js` | 적 · 조우 · 유물 · 이벤트 · 막 사이 이야기 |
+| `chrono/src/data.js` | 버전, 무료 체험 범위, 난이도, 업적, 점수 |
+| `chrono/src/battle.js` | 전투 엔진(타임라인 · 공명 · 균열 · 되감기 · 적 의도) |
+| `chrono/src/run.js` | 한 판의 흐름(지도 · 보상 · 이벤트 · 상점 · 휴식 · 재도전 · 점수) |
+| `chrono/src/game.js`, `store.js`, `entitlement.js` | 기록 · 업적, 저장(백업 · 이전), 정식판 잠금 해제 |
+| `chrono/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, SVG 그림, WebAudio 합성음, 인터페이스 문구 |
+| `chrono/tests/` | 카드 · 문구 검사, 타임라인 규칙, 결정론, 되감기 속성 1000건, 적 패턴, 봇 전체 플레이, 저장 이전 (약 6천 건, CI: `node chrono/tests/node-run.js`) |
