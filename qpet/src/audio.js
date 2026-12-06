@@ -5,12 +5,32 @@
   'use strict';
   var ctx = null, master = null, sfxBus = null, musicBus = null, noiseBuf = null, opts = { volume: 0.8, sfx: true, music: true };
   var song = { mode: null, timer: null, step: 0, next: 0 };
-  var lastShot = 0;
+  var lastShot = 0, unlocked = false;
 
+  /* iPhone / iPad: Web Audio follows the ring/silent switch, so a phone on silent plays nothing.
+   * Asking for a "playback" audio session (Safari 17+) — or, on older iOS, looping a silent <audio> element
+   * started from a tap — moves the page into the media category, like a game or video, and the sound plays. */
+  var IOS = /iP(hone|ad|od)/.test(root.navigator.userAgent || '') || (/Macintosh/.test(root.navigator.userAgent || '') && root.navigator.maxTouchPoints > 1);
+  var keeper = null;
+  function silentWav() {
+    var n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    function str(o, x) { for (var i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+    return root.URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function mediaSession() {
+    try { if (root.navigator.audioSession && root.navigator.audioSession.type !== 'playback') root.navigator.audioSession.type = 'playback'; } catch (e) { }
+    if (!IOS || root.navigator.audioSession || !root.document || !root.Blob) return;
+    try {
+      if (!keeper) { keeper = root.document.createElement('audio'); keeper.setAttribute('x-webkit-airplay', 'deny'); keeper.setAttribute('playsinline', ''); keeper.loop = true; keeper.preload = 'auto'; keeper.src = silentWav(); }
+      if (keeper.paused && (opts.sfx || opts.music) && opts.volume > 0) { var pr = keeper.play(); if (pr && pr.catch) pr.catch(function () { }); }
+    } catch (e) { }
+  }
   function ensure() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') { var r = ctx.resume(); if (r && r.catch) r.catch(function () { }); } return ctx; }
     var AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
-    ctx = new AC();
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = new AC(); }
     master = ctx.createGain(); master.connect(ctx.destination);
     var comp = ctx.createDynamicsCompressor(); comp.connect(master);
     sfxBus = ctx.createGain(); sfxBus.connect(comp);
@@ -114,11 +134,17 @@
   }
 
   root.QP_AUDIO = {
-    unlock: function () { ensure(); if (song.mode && !song.timer && ctx) { var m = song.mode; song.mode = null; music(m); } },
-    play: function (name, a, b) { if (!ensure() || !opts.sfx) return; try { SFX[name] && SFX[name](a, b); } catch (e) { } },
-    voice: function (id) { if (ensure()) voice(id); },
+    unlock: function () {
+      mediaSession(); if (!ensure()) return;
+      if (!unlocked) { unlocked = true; try { var b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, 22050); b.connect(ctx.destination); b.start(0); } catch (e) { } }
+      if (song.mode && !song.timer) { var m = song.mode; song.mode = null; music(m); }
+    },
+    state: function () { return ctx ? ctx.state : 'none'; },
+    play: function (name, a, b) { if (!ctx || !opts.sfx) return; if (ctx.state !== 'running') ensure(); try { SFX[name] && SFX[name](a, b); } catch (e) { } },
+    voice: function (id) { if (ctx) { ensure(); voice(id); } },
     music: function (mode) { if (!ctx) { song.mode = mode; return; } music(mode); },
-    set: function (o) { for (var k in o) opts[k] = o[k]; apply(); },
-    suspend: function () { if (ctx && ctx.state === 'running') ctx.suspend(); }, resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); }
+    set: function (o) { for (var k in o) opts[k] = o[k]; apply(); if (keeper && !keeper.paused && !((opts.sfx || opts.music) && opts.volume > 0)) keeper.pause(); },
+    suspend: function () { if (ctx && ctx.state === 'running') ctx.suspend(); if (keeper && !keeper.paused) keeper.pause(); },
+    resume: function () { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') { var r = ctx.resume(); if (r && r.catch) r.catch(function () { }); } }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

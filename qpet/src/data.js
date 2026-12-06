@@ -3,7 +3,7 @@
  * ten unstable places, and the researchers end up sealed in cubes. Every text is [ko, en]. */
 (function (root) {
   'use strict';
-  var CONTENT_VERSION = '1.0.1';
+  var CONTENT_VERSION = '1.0.2';
   function T(ko, en) { return [ko, en]; }
 
   /* five attributes. Each paw block also carries a glyph so colour is never the only cue. */

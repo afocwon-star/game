@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var D = root.QP_DATA, P = root.QP_PUZZLE, SH = root.QP_SHOOT, G = root.QP_GAME, ST = root.QP_STORE, I = root.QP_I18N, ART = root.QP_ART, AU = root.QP_AUDIO;
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   var t = I.t, tx = I.tx;
   var doc = root.document, $app = doc.getElementById('app'), $modal = doc.getElementById('modal-root'), $toast = doc.getElementById('toast'), $sr = doc.getElementById('sr');
   var DEV = /[?&]dev=1/.test(root.location.search);
@@ -795,6 +795,8 @@
   root.addEventListener('orientationchange', function () { setTimeout(onResize, 300); });
   if (root.visualViewport) root.visualViewport.addEventListener('resize', onResize);
   doc.addEventListener('scroll', function (e) { var el = e.target; if (el && el.classList && (el.classList.contains('scroll') || el.classList.contains('howto'))) fades(el); }, true);
+  /* sound may only start from a real tap; touchend / pointerup / click / keydown count everywhere (pointerdown on the board does not) */
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) { doc.addEventListener(ev, function () { AU.unlock(); }, true); });
   /* touch: no pinch-zoom of the game UI (iOS), no long-press menus on the board, field or pictures */
   doc.addEventListener('gesturestart', function (e) { e.preventDefault(); });
   doc.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('canvas, img, .field, .board-wrap')) e.preventDefault(); });
