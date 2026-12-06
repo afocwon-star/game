@@ -4,8 +4,22 @@
     {
       "name": "qroom",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "5173", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 5173
+    },
+    {
+      "name": "itch-files",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "dist/itch_serve.py"
+      ],
+      "port": 5174
     }
   ]
 }

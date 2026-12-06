@@ -964,9 +964,11 @@
   if (stt === 'recovered') toast(t('recovered'), 5000);
   if (stt === 'corrupt') toast(t('corrupt'), 5000);
 
-  // no service worker on localhost (development) unless ?sw=1, so edits are never hidden behind the cache
+  // no service worker on localhost (development) unless ?sw=1, so edits are never hidden behind the cache;
+  // none inside a host page's frame either (itch.io), where the host serves and caches the files
   var devHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(root.location.hostname) && !/[?&]sw=1/.test(root.location.search);
-  if ('serviceWorker' in root.navigator && /^https?:$/.test(root.location.protocol) && !devHost) {
+  var framed = false; try { framed = root.self !== root.top; } catch (e) { framed = true; }
+  if ('serviceWorker' in root.navigator && /^https?:$/.test(root.location.protocol) && !devHost && !framed) {
     root.addEventListener('load', function () {
       root.navigator.serviceWorker.register('sw.js').then(function (reg) {
         reg.addEventListener('updatefound', function () {
