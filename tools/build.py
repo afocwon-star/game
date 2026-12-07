@@ -28,7 +28,7 @@ WEB = DIST / "web"
 
 SCRIPTS = ["src/core/engine.js", "src/i18n.js", "src/store.js", "src/audio.js",
            "src/scenes.js", "src/card.js", "src/app.js"]
-COPY = ["index.html", "guide.html", "manifest.webmanifest", "sw.js", "src", "assets"]
+COPY = ["index.html", "guide.html", "manifest.webmanifest", "sw.js", "src", "assets", "LICENSE.md"]
 SKIP_IN_WEB = {".DS_Store"}
 # G05 (/mart/), G02 (/tori/), Quantum Pet Rescue (/qpet/), G03 (/chrono/), G04 (/orbit/) and Lucky Stack (/stack/) ship beside QROOM; their tests and dev pages stay out of the site
 GAME_SKIP = {".DS_Store", "tests", "_*.html"}

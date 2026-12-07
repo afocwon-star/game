@@ -235,3 +235,13 @@ v1.4 `Proof_Core.js` 와 규칙이 하나도 빠짐없이 같은지, 모든 랩�
 | `stack/src/store.js` | 저장(백업 · 손상 복구 · 진행 중인 런 검사) |
 | `stack/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면 · 드래그 · 연출, 캔버스 블록 그림, WebAudio 합성음, 인터페이스 문구 |
 | `stack/tests/` | 내용 검사, 규칙, 점수 계산, 부적 30종 하나하나, 마법, 보스, 패 배분(죽은 패 없음), 상점 코인, 결정론 · 중간 저장 재개, 봇 밸런스, 무한 모드, 레벨 · 일일 연속, 저장 (CI: `node stack/tests/node-run.js`). `bot.js` 는 테스트용 봇 |
+
+## 라이선스
+
+누구나 자유롭게 퍼가고, 고치고, 다시 배포할 수 있습니다(상업적 이용 포함). **조건은 저작권 표시 하나**입니다.
+
+> 원작: NEVERENDING QROOM © afocwon-star — https://afocwon-star.github.io/game/
+
+- 코드: [MIT License](LICENSE.md#mit-license)
+- 그림 · 캐릭터 · 글 · 세계관 · 사운드 설계: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko)
+- 전문은 [`LICENSE.md`](LICENSE.md), 게임 폴더마다 `LICENSE.txt` 가 들어 있어 한 게임만 퍼가도 표시가 따라갑니다.

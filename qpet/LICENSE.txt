@@ -1,0 +1,12 @@
+양자 펫 레스큐 — Quantum Pet Rescue
+Copyright (c) 2026 afocwon-star (NEVERENDING QROOM)
+Original: https://afocwon-star.github.io/game/qpet/
+Source:   https://github.com/afocwon-star/game
+
+누구나 퍼가고, 고치고, 다시 배포할 수 있습니다(상업적 이용 포함). 단, 저작권 표시를 남겨 주세요:
+  "원작: NEVERENDING QROOM © afocwon-star — https://afocwon-star.github.io/game/"
+You may copy, change and share this, commercial use included, as long as you keep the credit above.
+
+- Code: MIT License (keep this copyright notice) — https://opensource.org/licenses/MIT
+- Art, characters, writing, sound design: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Full text: https://github.com/afocwon-star/game/blob/main/LICENSE.md
