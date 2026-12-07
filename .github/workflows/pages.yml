@@ -32,6 +32,8 @@ jobs:
         run: node chrono/tests/node-run.js
       - name: Nexi's Marble Orbit tests
         run: node orbit/tests/node-run.js
+      - name: Lucky Stack tests
+        run: node stack/tests/node-run.js
       - name: Build
         run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@v3

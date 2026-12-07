@@ -19,6 +19,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 - **양자 펫 레스큐** — <https://afocwon-star.github.io/game/qpet/> · [아래 설명](#양자-펫-레스큐)
 - **크로노의 나비효과 카드전 (G03)** — <https://afocwon-star.github.io/game/chrono/> · [아래 설명](#크로노의-나비효과-카드전-g03)
 - **넥시의 구슬 궤도 (G04)** — <https://afocwon-star.github.io/game/orbit/> · [아래 설명](#넥시의-구슬-궤도-g04)
+- **럭키 스택** — <https://afocwon-star.github.io/game/stack/> · [아래 설명](#럭키-스택)
 
 ## 로컬 실행
 
@@ -26,7 +27,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
-브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>, 카드전은 <http://localhost:5173/chrono/>, 구슬 궤도는 <http://localhost:5173/orbit/>). 설치는 필요 없습니다.
+브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>, 카드전은 <http://localhost:5173/chrono/>, 구슬 궤도는 <http://localhost:5173/orbit/>, 럭키 스택은 <http://localhost:5173/stack/>). 설치는 필요 없습니다.
 로컬에서는 오프라인 캐시가 꺼져 있습니다. 확인하려면 `?sw=1` 을 붙여 여세요.
 
 ## 빌드 · 테스트
@@ -45,6 +46,7 @@ tori/tests/run.sh
 qpet/tests/run.sh
 chrono/tests/run.sh
 orbit/tests/run.sh
+stack/tests/run.sh
 ```
 
 엔진 테스트는 macOS JavaScriptCore로 돌아가며 Node가 필요 없습니다.
@@ -208,3 +210,28 @@ v1.4 `Proof_Core.js` 와 규칙이 하나도 빠짐없이 같은지, 모든 랩�
 | `orbit/src/game.js`, `store.js`, `entitlement.js` | 별 · 기록 · 업적 · 주간 도전 · 에디터 코드, 저장(백업 · 이전), 정식판 잠금 해제 |
 | `orbit/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, 캔버스 · SVG 그림, WebAudio 합성음, 인터페이스 문구 |
 | `orbit/tests/` | 결정론, 터널링, 스테이지 검사, 해법 재생(★2 · ★3 · 도전), 공유 코드, 체험판 범위, 문구, 저장, 골든 궤적 (CI: `node orbit/tests/node-run.js`). `gen-proofs.sh` · `solver.js` · `gen.js` 는 숨은 별과 해법을 만드는 도구, `view.html` 은 개발용 보기 |
+
+## 럭키 스택
+
+> 블록을 놓아 줄을 지우고, 부적을 모아 점수를 터뜨리세요.
+> *Drop blocks, clear lines, stack lucky charms — and watch the score explode.*
+
+8×8 판에 블록 조각을 끌어다 놓는 퍼즐에 부적 빌드 로그라이트를 얹은 게임입니다. 한 라운드는 조각 16개, 1분 남짓입니다.
+가로나 세로 한 줄을 채우면 지워지고, 점수는 **칩 × 배수**로 계산됩니다. 한 번에 여러 줄(배수 1 · 3 · 6 · 10), 연속 콤보, 한 색으로만 된 줄(×2), 판 비우기(×3)가 배수를 키웁니다.
+
+- 라운드마다 정해진 조각 안에 목표 점수를 넘기면 코인을 받고, 상점에서 부적(최대 5개)과 마법(최대 2개)을 삽니다. 부적은 왼쪽부터 차례로 발동하고, 끌어서 놓는 동안 예상 점수가 미리 보입니다.
+- 부적 30종 · 마법 6종 · 보스 규칙 6종 · 가방 4종. 3라운드마다 보스, 9라운드를 넘기면 승리이고 그다음은 무한 모드입니다.
+- 판이 끝날 때마다 XP로 레벨이 올라 새 부적이 상점에 나옵니다(Lv.1~9). 업적을 따면 새 가방이 열립니다.
+- **오늘의 도전**: 날짜로 정해진 같은 시드 · 가방 · 시작 부적으로 모두가 같은 판을 합니다. 연속 일수가 기록되고 결과를 복사해 공유할 수 있습니다.
+- 진행 중인 런은 매 수마다 저장되어 창을 닫아도 이어집니다.
+- 모바일 우선: 100dvh · 안전 영역, 한 손가락만 추적하는 드래그(손가락에 가리지 않게 조각을 위로 띄움), 가로 화면 안내, 무음 모드에서도 나는 WebAudio 합성음. 한국어 · 영어.
+- 밸런스: 한 수 앞만 보는 탐욕 봇이 1라운드는 거의 항상(98~100%), 9라운드는 약 20~25% 넘깁니다. 아무 데나 놓는 봇은 3라운드에 닿지 못합니다.
+
+| 경로 | 역할 |
+|---|---|
+| `stack/src/data.js` | 버전, 판 · 조각 모양(16가지, 회전 포함 39종), 부적 · 마법 · 보스 · 가방, 목표 점수, 레벨 · 업적 |
+| `stack/src/engine.js` | 규칙. 순수 · 결정론(시드 난수가 런 안에 있어 같은 시드 + 같은 수 = 같은 런): 놓기, 줄 지우기, 점수 계산, 상점, 마법, 보스 |
+| `stack/src/meta.js` | 런 사이의 진행: XP · 레벨, 부적 풀, 업적 · 가방, 기록, 오늘의 도전과 연속 일수 |
+| `stack/src/store.js` | 저장(백업 · 손상 복구 · 진행 중인 런 검사) |
+| `stack/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면 · 드래그 · 연출, 캔버스 블록 그림, WebAudio 합성음, 인터페이스 문구 |
+| `stack/tests/` | 내용 검사, 규칙, 점수 계산, 부적 30종 하나하나, 마법, 보스, 패 배분(죽은 패 없음), 상점 코인, 결정론 · 중간 저장 재개, 봇 밸런스, 무한 모드, 레벨 · 일일 연속, 저장 (CI: `node stack/tests/node-run.js`). `bot.js` 는 테스트용 봇 |

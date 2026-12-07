@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>럭키 스택 — Lucky Stack</title>
+  <meta name="description" content="블록을 놓아 줄을 지우고, 부적을 모아 점수를 터뜨리는 로그라이트 블록 퍼즐. 짧은 라운드, 30가지 부적, 매일 바뀌는 오늘의 도전. A roguelite block puzzle from the NEVERENDING QROOM casual collection.">
+  <meta name="theme-color" content="#170B3B">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LUCKY STACK">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="럭키 스택 · Lucky Stack">
+  <meta property="og:description" content="Drop blocks, clear lines, stack lucky charms and watch the score explode. A roguelite block puzzle with a daily challenge.">
+  <meta property="og:image" content="https://afocwon-star.github.io/game/stack/icons/og.png">
+  <meta property="og:url" content="https://afocwon-star.github.io/game/stack/">
+  <link rel="canonical" href="https://afocwon-star.github.io/game/stack/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="sr" class="sr" aria-live="polite"></div>
+  <div id="rotate" aria-hidden="true"><div><span>📱</span>세로로 돌려 주세요<br><small>Please turn your phone upright</small></div></div>
+  <noscript><p style="padding:24px">이 게임은 JavaScript가 필요합니다. This game needs JavaScript.</p></noscript>
+  <script src="src/data.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/meta.js"></script>
+  <script src="src/store.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/art.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
