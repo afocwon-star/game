@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>orbit — stage viewer (dev)</title>
+<style>
+  body { background: #05080f; color: #cfe; font: 13px system-ui, sans-serif; margin: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cell { cursor: pointer; } .cell canvas { width: 100%; display: block; border: 1px solid #234; }
+  .big canvas { width: 100%; border: 1px solid #456; }
+  button { font: inherit; padding: 4px 10px; margin: 2px; }
+  pre { white-space: pre-wrap; font-size: 11px; }
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="out" class="grid"></div>
+<script src="../src/data.js"></script>
+<script src="../src/sim.js"></script>
+<script src="../src/stages.js"></script>
+<script src="../src/proofs.js" onerror="window.ORB_PROOFS=null"></script>
+<script src="../src/art.js"></script>
+<script src="solver.js"></script>
+<script>
+var ST = ORB_STAGES.STAGES.concat(ORB_STAGES.SANDBOX);
+function draw(cv, st, pl, extra) {
+  var ctx = cv.getContext('2d'), k = cv.width / 1920;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ORB_ART.stage(ctx, st, pl, {});
+  var r = ORB_SIM.run(st, pl || []);
+  ORB_ART.trail(ctx, r.frames, null, 1, pl && pl.length ? '#8AF4D9' : '#FF9BA8');
+  (extra || []).forEach(function (e) { ORB_ART.trail(ctx, e.frames, null, 0.6, e.color); });
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 48px system-ui'; ctx.fillText(st.id + ' ' + r.outcome + ' ' + r.got + '★ cost ' + ORB_SIM.cost(pl) + '/' + st.budget, 30, 1050);
+  return r;
+}
+function grid() {
+  var out = document.getElementById('out'); out.className = 'grid'; out.innerHTML = '';
+  document.getElementById('top').innerHTML = '';
+  ST.forEach(function (st) {
+    var d = document.createElement('div'); d.className = 'cell';
+    var cv = document.createElement('canvas'); cv.width = 480; cv.height = 270; d.appendChild(cv); out.appendChild(d);
+    var pr = window.ORB_PROOFS && ORB_PROOFS.stages && ORB_PROOFS.stages[st.id];
+    draw(cv, st, pr ? pr.a : [], pr ? [{ frames: ORB_SIM.run(st, pr.b).frames, color: '#FFD18E' }] : []);
+    d.onclick = function () { big(st); };
+  });
+}
+function big(st) {
+  var out = document.getElementById('out'); out.className = 'big'; out.innerHTML = '';
+  var cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; out.appendChild(cv);
+  var info = document.createElement('pre'); out.appendChild(info);
+  var pr = window.ORB_PROOFS && ORB_PROOFS.stages && ORB_PROOFS.stages[st.id];
+  var cur = pr ? pr.a : [];
+  draw(cv, st, cur, pr ? [{ frames: ORB_SIM.run(st, pr.b).frames, color: '#FFD18E' }] : []);
+  info.textContent = JSON.stringify(cur);
+  document.getElementById('top').innerHTML = '';
+  var bk = document.createElement('button'); bk.textContent = '← all'; bk.onclick = grid; document.getElementById('top').appendChild(bk);
+  [['solve A (budget-2)', 'goal', -2], ['solve (full budget)', 'goal', 0]].forEach(function (b) {
+    var bt = document.createElement('button'); bt.textContent = b[0];
+    bt.onclick = function () {
+      var t0 = performance.now();
+      var a = ORB_SOLVER.solve(st, { budget: st.budget + b[2], mode: b[1], seed: (Math.random() * 1e9) | 0, iters: 3000, restarts: 8, stopAt: 1e9 - 1.5e6 });
+      cur = a.pl; var r = draw(cv, st, cur);
+      info.textContent = r.outcome + ' evals ' + a.evals + ' ' + Math.round(performance.now() - t0) + 'ms\n' + JSON.stringify(cur);
+    };
+    document.getElementById('top').appendChild(bt);
+  });
+  var t = document.createElement('span'); t.textContent = '  ' + st.id + ' ' + (st.name ? st.name[1] : ''); document.getElementById('top').appendChild(t);
+}
+window.check = function (ids, iters, full) { var out = []; ids.forEach(function (id) {
+  var st = ORB_STAGES.BY_ID[id], t0 = performance.now(), r0 = ORB_SIM.run(st, []);
+  var a = ORB_SOLVER.solve(st, { budget: st.budget - (full ? 0 : 2), mode: 'goal', seed: 21, iters: iters || 2500, restarts: 6, stopAt: 1e9 - 1.5e6 });
+  out.push(id + ' bare=' + r0.outcome + ' A ' + a.res.outcome + ' cost ' + ORB_SIM.cost(a.pl) + '/' + st.budget + ' n' + a.pl.length + ' minG ' + a.res.minGoal.toFixed(0) + ' ' + Math.round(performance.now() - t0) + 'ms');
+}); return out.join('\n'); };
+window.zone = function (z) { return ORB_STAGES.STAGES.filter(function (s) { return s.zone === z; }).map(function (s) { return s.id; }); };
+window.shot = function (ids, pls) { var out = document.getElementById('out'); out.className = 'grid'; out.innerHTML = ''; out.style.gridTemplateColumns = 'repeat(2, 1fr)';
+  ids.forEach(function (id, i) { var st = ORB_STAGES.BY_ID[id]; var d = document.createElement('div'); d.className = 'cell'; var cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; d.appendChild(cv); out.appendChild(d); draw(cv, st, pls ? pls[i] : []); d.onclick = function () { big(st); }; }); return 'ok'; };
+grid();
+</script>
+</body>
+</html>

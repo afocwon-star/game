@@ -30,6 +30,8 @@ jobs:
         run: node qpet/tests/node-run.js
       - name: Chrono's Butterfly Deck tests
         run: node chrono/tests/node-run.js
+      - name: Nexi's Marble Orbit tests
+        run: node orbit/tests/node-run.js
       - name: Build
         run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@v3

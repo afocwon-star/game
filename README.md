@@ -18,6 +18,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 - **토리의 시계방 (G02)** — <https://afocwon-star.github.io/game/tori/> · [아래 설명](#토리의-시계방-g02)
 - **양자 펫 레스큐** — <https://afocwon-star.github.io/game/qpet/> · [아래 설명](#양자-펫-레스큐)
 - **크로노의 나비효과 카드전 (G03)** — <https://afocwon-star.github.io/game/chrono/> · [아래 설명](#크로노의-나비효과-카드전-g03)
+- **넥시의 구슬 궤도 (G04)** — <https://afocwon-star.github.io/game/orbit/> · [아래 설명](#넥시의-구슬-궤도-g04)
 
 ## 로컬 실행
 
@@ -25,7 +26,7 @@ v1.4 초안을 바탕으로 처음부터 다시 만든 출시 빌드입니다.
 python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
-브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>, 카드전은 <http://localhost:5173/chrono/>). 설치는 필요 없습니다.
+브라우저에서 <http://localhost:5173> 을 엽니다 (편의점은 <http://localhost:5173/mart/>, 시계방은 <http://localhost:5173/tori/>, 양자 펫 레스큐는 <http://localhost:5173/qpet/>, 카드전은 <http://localhost:5173/chrono/>, 구슬 궤도는 <http://localhost:5173/orbit/>). 설치는 필요 없습니다.
 로컬에서는 오프라인 캐시가 꺼져 있습니다. 확인하려면 `?sw=1` 을 붙여 여세요.
 
 ## 빌드 · 테스트
@@ -43,6 +44,7 @@ mart/tests/run.sh
 tori/tests/run.sh
 qpet/tests/run.sh
 chrono/tests/run.sh
+orbit/tests/run.sh
 ```
 
 엔진 테스트는 macOS JavaScriptCore로 돌아가며 Node가 필요 없습니다.
@@ -180,3 +182,29 @@ v1.4 `Proof_Core.js` 와 규칙이 하나도 빠짐없이 같은지, 모든 랩�
 | `chrono/src/game.js`, `store.js`, `entitlement.js` | 기록 · 업적, 저장(백업 · 이전), 정식판 잠금 해제 |
 | `chrono/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, SVG 그림, WebAudio 합성음, 인터페이스 문구 |
 | `chrono/tests/` | 카드 · 문구 검사, 타임라인 규칙, 결정론, 되감기 속성 1000건, 적 패턴, 봇 전체 플레이, 저장 이전 (약 6천 건, CI: `node chrono/tests/node-run.js`) |
+
+## 넥시의 구슬 궤도 (G04)
+
+> 포털 연구원 넥시의 실험실. 장치를 놓고 구슬을 굴려 출구까지 보냅니다.
+> *Nexi's lab: place devices, roll the marble, and send it to the exit.*
+
+결정론적 물리 퍼즐입니다. 예산 안에서 경사로 · 반사판 · 중력장 · 포털 · 스프링 같은 장치를 놓고 실행하면 구슬이 굴러갑니다.
+같은 배치는 언제나 같은 궤도를 그리고, 실패하면 구슬이 처음 벗어난 곳에 점이 찍힙니다. 횟수 제한도 시간 제한도 없습니다.
+
+- 스테이지 48개(4구역 × 12), 장치 10종, 샌드박스 10개, 주간 도전 5개(좌우 반전 스테이지, 빠듯한 예산), 스테이지 에디터(20칸, 스테이지 코드로 공유).
+- 별 세 개: ★1 출구 도착 · ★2 예산보다 2 이상 아끼기 · ★3 숨은 별 3개를 모으고 도착.
+- 물리는 고정 스텝(1/120초) · 쓸고 지나가는 충돌(얇은 벽도 뚫지 않음) · 15° 각도 표로 계산해 어느 기기에서나 같은 궤도가 나옵니다. 경로 해시로 같은 길인지 알려 줍니다.
+- 배치는 공유 코드(`N04-…`)로 주고받습니다. 코드에는 배치만 있고 기록은 없습니다.
+- 숨은 별과 주간 도전 예산은 빌드 때 솔버가 찾은 두 갈래 해법에서 나옵니다(`orbit/tests/gen-proofs.sh`). 모든 스테이지가 예산 안에서 ★3까지 풀린다는 증명이 `src/proofs.js` 에 남습니다.
+- 무료 체험(`?edition=demo`)은 1-01~1-10과 장치 3종이고, 1-10 결과 뒤에 안내 화면이 나옵니다. 웹 빌드는 정식판입니다.
+- 그림은 캔버스와 SVG로 그리고, 소리는 WebAudio 합성음입니다. 한국어 · 영어 · 일본어 · 중국어.
+
+| 경로 | 역할 |
+|---|---|
+| `orbit/src/sim.js` | 물리(충돌 · 장치 효과 · 출구 속도 제한), 경로 해시, 공유 코드 |
+| `orbit/src/stages.js` | 스테이지 48개 · 샌드박스 10개 · 주간 도전 반전 규칙, 숨은 별 |
+| `orbit/src/proofs.js` | 솔버가 찾은 해법(★2 경로 · ★3 경로 · 반전 경로와 도전 예산). 자동 생성 |
+| `orbit/src/data.js` | 버전, 무료 체험 범위, 장치 10종, 구역, 업적 |
+| `orbit/src/game.js`, `store.js`, `entitlement.js` | 별 · 기록 · 업적 · 주간 도전 · 에디터 코드, 저장(백업 · 이전), 정식판 잠금 해제 |
+| `orbit/src/app.js`, `art.js`, `audio.js`, `i18n.js` | 화면, 캔버스 · SVG 그림, WebAudio 합성음, 인터페이스 문구 |
+| `orbit/tests/` | 결정론, 터널링, 스테이지 검사, 해법 재생(★2 · ★3 · 도전), 공유 코드, 체험판 범위, 문구, 저장, 골든 궤적 (CI: `node orbit/tests/node-run.js`). `gen-proofs.sh` · `solver.js` · `gen.js` 는 숨은 별과 해법을 만드는 도구, `view.html` 은 개발용 보기 |
